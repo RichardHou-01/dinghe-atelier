@@ -10,6 +10,7 @@ hero=product[0]
 wechat=re.search(r"wechat:\s*'(.*?)'",(base/'config.js').read_text())[1]
 esc=html.escape
 config=(base/'config.js').read_text()
+keyword=esc(re.search(r"keyword:\s*'(.*?)'",config)[1])
 company=esc(re.search(r"company:\s*'(.*?)'",config)[1])
 store=re.search(r"store1688:\s*'(.*?)'",config)[1]
 assert re.fullmatch(r'https://(?:[\w-]+\.)*1688\.com/[\w./-]+',store), 'Check the supplier link in config.js'
@@ -45,7 +46,7 @@ nav=f'''<header id="header"><div class="bar">
 <a href="collections.html#tennis"><img src="assets/editorial/silk.webp" loading="lazy" alt="">Tennis</a>
 <a href="collections.html#chains"><img src="assets/campaign/chains.webp" loading="lazy" alt="">Cuban Links</a>
 <a href="collections.html#pendants"><img src="assets/campaign/pendants.webp" loading="lazy" alt="">Pendants</a>
-<div><a class="under" href="collections.html">All 18 styles</a><a class="under" href="style-tennis-chain-4.html">Tennis Chain 4</a><a class="under" href="assets/Dinghe-Wholesale.pdf" download>Catalog {icon('download')}</a></div>
+<div><a class="under" href="collections.html">All 18 styles</a><a class="under" href="collections.html?view=model">On model</a><a class="under" href="style-tennis-chain-4.html">Tennis Chain 4</a><a class="under" href="assets/Dinghe-Wholesale.pdf" download>Catalog {icon('download')}</a></div>
 </div></div></header>'''
 def copyId():
  return f'''<button class="copy-id" data-wechat aria-label="Copy WeChat ID {wechat}">{icon('chat')} WeChat <b data-id>{wechat}</b>{icon('copy')}</button>'''
@@ -87,7 +88,7 @@ spot=f'''<section class="spot"><div class="silk"><img loading="lazy" alt="Single
 <div class="reveal"><p class="kicker">The signature piece</p><h2>Tennis Chain <em>4</em></h2><p>One line of 4 mm cubic zirconia. Four lengths, two finishes.</p><a href="style-tennis-chain-4.html" class="under">Discover the chain</a></div></section>'''
 def cards(ps):
  return ''.join(f'''<article class="card" data-cat="{p['cat']}">
-<a class="media" href="{link(p)}" aria-label="View {p['name']}" data-hover="{p['id']}"><img data-still="{thumb(p)}" src="{thumb(p)}" width="512" height="512" alt="{p['name']}, {p['spec']}" loading="lazy"><span>View details</span></a>
+<a class="media" href="{link(p)}" aria-label="View {p['name']}" data-hover="{p['id']}"><img data-still="{thumb(p)}" src="{thumb(p)}" width="512" height="512" alt="{p['name']}, {p['spec']}" loading="lazy"></a>
 <button class="ic save-card" data-save="{p['id']}" aria-label="Save {p['name']}" aria-pressed="false">{icon('save')}</button>
 <div class="p-title"><h3><a href="{link(p)}">{p['name']}</a></h3><button class="ic" data-piece="{p['id']}" aria-label="Quick view {p['name']}">{icon('plus')}</button></div>
 <div class="p-caption"><span>{p['spec']}</span><span class="dots" aria-hidden="true">{''.join('<i class="swatch '+c+'"></i>' for c in p['colors'])}</span></div>
@@ -126,8 +127,9 @@ trade=f'''<section class="trade wrap paper"><div><p class="kicker">Buyer service
 <div class="story"><p class="kicker">Private label · OEM / ODM inquiries</p><h2>Your <em>design.</em></h2><p>Tell us which details matter to your brand, from the profile of a link to the way a pendant hangs. Include any packaging or logo requirements.</p>{inquiry("Discuss a custom piece","Custom development")}</div></section>'''
 contactpage=lead('Contact','Talk to <em>Dinghe.</em>','For pricing, samples or a custom design, reach our team in Panyu, Guangzhou on WeChat.')+f'''<div class="direct">{copyId()}<p>Copy the ID and search for it in WeChat. Once connected, send your inquiry and any reference photos.</p>{inquiry('Start an inquiry')}<a class="under" href="collections.html">Browse the collections</a></div>'''
 contactpage+=f'''<section class="supplier" id="supplier"><a href="{store}" target="_blank" rel="noopener noreferrer"><img width="148" height="148" src="assets/supplier-1688.svg" alt="Scan to open Dinghe on 1688"></a>
-<div><h2>{storeLink}</h2><p>Open the link or scan the code with 1688. You can also search for our company in the app.</p>
-<button class="supplier-copy" data-company aria-label="Copy company name for 1688"><span lang="zh-Hans">{company}</span>{icon("copy")}</button></div></section>'''
+<div><h2>{storeLink}</h2><p>Scan the code in the 1688 app or open the store link. If the app does not open, search for the words below and select a product to visit our store.</p>
+<button class="supplier-copy" data-keyword aria-label="Copy 1688 search terms"><span lang="zh-Hans">{keyword}</span>{icon("copy")}<small>Copy search terms</small></button>
+<p class="supplier-name">Supplier</p><button class="supplier-copy" data-company aria-label="Copy company name for 1688"><span lang="zh-Hans">{company}</span>{icon("copy")}</button></div></section>'''
 def profile(p):
  related=[q for q in product if q['cat']==p['cat'] and q!=p][:3]
  name=p['name']
@@ -173,9 +175,9 @@ def render(page,title,description,body,image="assets/editorial/social.jpg",schem
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 <script type="application/ld+json">{ld}</script>
-<script src="config.js?v=3" defer></script><script src="catalog.js?v=3" defer></script><script src="app.js?v=3" defer></script>
+<script src="config.js?v=4" defer></script><script src="catalog.js?v=4" defer></script><script src="app.js?v=4" defer></script>
 </head><body class="{styles}" id="home">{icons}<a class="skip" href="#main">Skip to content</a>{nav}
 <main id="main">{body}</main>{foot}</body></html>
 '''

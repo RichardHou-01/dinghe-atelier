@@ -1,3 +1,3 @@
-竖版追加镜头，供独立剪辑，使用 9:16。先将 01、03 或 09 的参考图裁成人像比例，眼睛位于上三分之一，必须将完整链条弧线留在领口。将下列英文附到相应人物提示词，删去原来靠右构图的句子。
+用图生视频生成 5 秒、9∶16 的竖版。首帧已备好，按镜号分别用 portrait/graphite.jpg、portrait/concrete.jpg、portrait/night.jpg。打开上一级的 index.html，切到竖版并复制对应的完整提示词。人物参考栏可选填 A、B、A。多角度拼图不可放在首帧栏。
 
-For a vertical 9:16 portrait, center the subject. Keep the eyes, jaw, necklace and both shirt lapels inside the safe area. Leave the lower quarter of the frame dark and quiet for editorial type. Lock the framing. Keep the entire front arc of the chain visible. Preserve the original size of the stones.
+导出名称依次为 01-graphite-vertical.mp4、03-concrete-vertical.mp4、09-night-vertical.mp4。生成后保留原始的 5 秒，便于复剪选取中间段。优先检查视线、下颌、链条落点和金属颜色。

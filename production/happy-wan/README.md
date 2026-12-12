@@ -1,5 +1,7 @@
 # DINGHE｜Happy Wan 人物补拍
 
+[打开首帧与提示词页面](https://richardhou-01.github.io/dinghe-atelier/production/happy-wan/) · [查看正片](../../assets/films/campaign.mp4)
+
 开场先用 [01 首帧](references/graphite.png)。选图生视频、横屏 16∶9、5 秒、低运动幅度。如果有独立人物参考栏，再放 [模特 A 设定图](references/casting-a.png)。只有一个上传位时仅上传首帧。多宫格设定图不要作为首帧。
 
 ## 可直接粘贴的开场提示词
@@ -24,4 +26,18 @@
 
 安装 Python 3.9 或更高版本和带 ffprobe 的 FFmpeg。执行 `python3 rebuild.py`，输出 `DINGHE-Reedit.mp4`。脚本优先使用完整剪辑包内的 `shots/`、`audio/score36.wav`，保留 1080p 母版。只下载代码仓库时，脚本会复用网页成片及其配乐，输出 720p。原片不动。同名重剪结果会被覆盖。
 
-更换网页正片前先核看成片，再压制为 H.264、yuv420p、faststart 的 `assets/films/campaign.mp4`。桌面和手机首屏用单独的无声循环。桌面剪 01、04、03，依次取 4、2.5、3.5 秒。手机依次取 3、2、3 秒。注意标题所在一侧的反差。
+## 同步五个网页版本
+
+横版和竖版可以分批制作。横版按上表命名，竖版文件名在扩展名前加 `-vertical`，例如 `01-graphite-vertical.mp4`。建议统一生成 5 秒。网页首屏需要比正片更长的原始镜头，01 横版至少 4 秒，03 横版至少 3.5 秒，09 横版和竖版均至少 3 秒。
+
+在本目录执行 `python3 render_web.py`。脚本读取 `replacements/` 下的同名 MP4，并在 `exports/` 输出预览文件与 `cuts.csv` 替换记录。未提供的镜头沿用现版。脚本保留产品镜头、落版与原有配乐时序。重新运行会更新同名预览，不改动网站和原片。
+
+| 版本 | 时长 | 人像位置 |
+| --- | --- | --- |
+| campaign.mp4 | 36 秒 | 0–3、6–9、24–27 秒 |
+| hero.mp4 | 10 秒 | 0–4、6.5–10 秒 |
+| hero-compact.mp4 | 8 秒 | 0–3、5–8 秒，4∶5 |
+| hero-mobile.mp4 | 8 秒 | 0–3、5–8 秒，9∶16 |
+| social.mp4 | 21 秒 | 0–3、6–9、12–15 秒，9∶16 |
+
+竖版首帧来自已发布的 21 秒社媒剪辑。[01 石墨](portrait/graphite.jpg)、[03 侧光](portrait/concrete.jpg)、[09 夜景](portrait/night.jpg) 均为 720 × 1280。9∶16 优先使用竖拍，4∶5 优先按领口位置裁横拍。请核对移动画面的项链弧线和眼睛位置。验片后将通过检查的 MP4 同名覆盖到网站的 `assets/films/`，用 `node verify.mjs` 复查再发布。勿把原始替换片和临时预览提交到公开仓库。

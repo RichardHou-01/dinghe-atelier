@@ -228,14 +228,36 @@
     $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===cat)));
   }
   const previewModel = p => 'assets/on-model/thumbs/'+p.id+'.webp';
+  function styleLink(p,finish,size,model=false){
+    const target=new URL('style-'+p.id+'.html',location.href);
+    if(p.colors.includes(finish))target.searchParams.set('finish',finish);
+    if(p.sizes.includes(size))target.searchParams.set('size',size);
+    if(model)target.searchParams.set('view','model');
+    return target.href;
+  }
   const modelQuery = () => new URLSearchParams(location.search).get('view')==='model';
-  let showModels = !!grid && modelQuery();
+  let showModels = modelQuery();
+  function relatedMode(models){
+    showModels=models;
+    const related=$('.more-grid');
+    if(!related)return;
+    setCards(related,models);
+    $$('.crumb a').forEach(link=>{
+      const u=new URL(link.href);
+      if(models)u.searchParams.set('view','model');else u.searchParams.delete('view');
+      link.href=u.href;
+    });
+  }
   function gridMode(models){
     if(!grid)return;
     showModels=models;
-    grid.classList.toggle('model-view',models);
+    setCards(grid,models);
     $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='model')===models)));
-    $$('[data-hover]',grid).forEach(a=>{
+    $('#more').href='collections.html'+(models?'?view=model':'');
+  }
+  function setCards(container,models){
+    container.classList.toggle('model-view',models);
+    $$('[data-hover]',container).forEach(a=>{
       const p=byId.get(a.dataset.hover), img=$('[data-still]',a);
       const path=models?previewModel(p):img.dataset.still;
       if(img.getAttribute('src')!==path)img.src=path;
@@ -245,7 +267,6 @@
       });
       a.setAttribute('aria-label','View '+p.name+(models?' on model':''));
     });
-    $('#more').href='collections.html'+(models?'?view=model':'');
   }
   $$('[data-mode]').forEach(btn=>btn.onclick=()=>{
     gridMode(btn.dataset.mode==='model');
@@ -282,7 +303,7 @@
     image.className='alt';image.alt='';
     image.onload=()=>image.classList.add('show');
     image.src=previewModel(p);
-    a.insertBefore(image,$('span',a));
+    a.append(image);
   }));
 
   const films={
@@ -350,7 +371,7 @@
     let title,body;
     if(name==='menu'){
       title='Dinghe';
-      body=`<nav><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="lookbook.html">Lookbook</a><a href="our-story.html">Our Story</a><a href="wholesale.html">Wholesale &amp; Customization</a><a href="contact.html">Contact</a><button data-open="saved">Saved styles (${saved.size})</button><button data-open="film">Watch the film</button></nav>
+      body=`<nav><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="collections.html?view=model">On model</a><a href="lookbook.html">Lookbook</a><a href="our-story.html">Our Story</a><a href="wholesale.html">Wholesale &amp; Customization</a><a href="contact.html">Contact</a><button data-open="saved">Saved styles (${saved.size})</button><button data-open="film">Watch the film</button></nav>
        <a class="under" href="assets/Dinghe-Wholesale.pdf" download>Download catalog ${icon('download')}</a><button class="btn dark" data-open="quote">Request a quote</button>`;
 
     } else if(name==='search'){
@@ -392,7 +413,8 @@
 
   function product(id,page=false){
     const p=byId.get(id); if(!p)return;
-    const preset=new URLSearchParams(location.search).get('finish');
+    const params=new URLSearchParams(location.search);
+    const preset=params.get('finish');
     const startOnModel=page?modelQuery():showModels && !panel.open;
     const first=page && p.colors.includes(preset)?preset:startOnModel?p.modelFinish:['bubble-king-22','diamond-cut-12','dragon','jet-set'].includes(p.id)?'Gold':p.colors[0];
     const tag=page?'h1':'h2',suggested=!page?'<a class="under" data-full>Full details</a>':'';
@@ -419,7 +441,14 @@
     const zoom=find('.zoom'),full=find('.zoom img'),note=find('.panel-note'),form=find('.configure');
     let view=0,gallery=[],finish=first;
     const switcher=find('.view-model');
-    const url=()=>new URL('style-'+p.id+'.html?finish='+encodeURIComponent(finish)+(gallery[view]?.[2]==='model'?'&view=model':''),location.href).href;
+    const sizeField=form.elements.size;
+    if(page && p.sizes.includes(params.get('size')))sizeField.value=params.get('size');
+    const url=()=>styleLink(p,finish,sizeField.value,gallery[view]?.[2]==='model');
+    function updateLink(initial=false){
+      if(find('[data-full]'))find('[data-full]').href=url();
+      if(!initial && page && location.protocol!=='file:')history.replaceState(history.state,'',url());
+    }
+    sizeField.onchange=()=>updateLink();
     function showImage(i,initial=false){
       view=(i+gallery.length)%gallery.length;
       zoom.setAttribute('aria-pressed','false');
@@ -429,16 +458,18 @@
       switcher.setAttribute('aria-pressed',String(isModel));
       switcher.setAttribute('aria-label',isModel?'Show product photo':'Show on model');
       find('.gallery').classList.toggle('is-model',isModel);
-      if(find('[data-full]'))find('[data-full]').href=url();
-      if(!initial && page && location.protocol!=='file:')history.replaceState(null,'',url());
+      updateLink(initial);
+      if(page)relatedMode(isModel);
       full.src=src; full.alt=p.name+' — '+caption;find('.gallery-label').textContent=caption;
       $$('[data-image]',scope).forEach((el,j)=>el.setAttribute('aria-pressed',String(view===j)));
     }
     function chooseFinish(c,initial=false){
+      // Only the signature style has a dedicated on-model photo for both finishes.
+      const keepModel=initial?startOnModel:gallery[view]?.[2]==='model'&&(p.id==='tennis-chain-4'||c===p.modelFinish);
       finish=c;gallery=allPhotos(p,c);
       find('.gallery-strip').innerHTML=gallery.map(([src,caption],i)=>`<button data-image="${i}" aria-label="View ${caption}"><img src="${src}" alt=""></button>`).join('');
       $$('[data-image]',scope).forEach(el=>el.onclick=()=>showImage(+el.dataset.image));
-      showImage(initial && startOnModel ? 1 : 0,initial);
+      showImage(keepModel ? 1 : 0,initial);
     }
     switcher.onclick=()=>showImage(view===1?0:1);
     chooseFinish(first,true);
@@ -489,8 +520,8 @@
   function prepareDownload(event){
     const q=value=>'"'+String(value).replace(/^[\s]*[=+@-]/,m=>"'"+m).replaceAll('"','""')+'"';
     const rows=[['Dinghe Jewelry','Request',draft.type],['WeChat',wechat],['Contact',draft.buyerName],['Email',draft.email],['Company',draft.company],['Destination',draft.country],
-      ['Style','Finish','Length or configuration','Quantity (pcs)','Stone','Reference'],
-      ...items.map(i=>[byId.get(i.id).name,colors[i.color],i.size,i.qty,byId.get(i.id).stone,i.id]),
+      ['Style','Finish','Length or configuration','Quantity (pcs)','Stone','Reference','Style URL'],
+      ...items.map(i=>[byId.get(i.id).name,colors[i.color],i.size,i.qty,byId.get(i.id).stone,i.id,styleLink(byId.get(i.id),i.color,i.size)]),
       ['Total','','',sum()],['Notes',draft.notes]];
     const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
     const file=new Blob([csv],{type:'text/csv;charset=utf-8;'});
@@ -511,7 +542,7 @@
     const rows=items.map((row,i)=>{
       const p=byId.get(row.id);
       return `<div class="quote-item">
-       <img src="${chosenPhoto(p,row.color)}" alt=""><div><strong>${p.name}</strong><small>${colors[row.color]} · ${row.size}</small>${qtyControl(row.qty,i)}</div>
+       <img src="${chosenPhoto(p,row.color)}" alt=""><div><a href="${styleLink(p,row.color,row.size)}" class="quote-style">${p.name}</a><small>${colors[row.color]} · ${row.size}</small>${qtyControl(row.qty,i)}</div>
        <button class="ic" data-delete="${i}" type="button" aria-label="Remove ${p.name}">${icon('cross')}</button></div>`;
     }).join('');
     openView('quote',`<div class="drawer">
@@ -519,7 +550,7 @@
       <h2 id="panel-title">Your <em>inquiry</em></h2>
       <p role="status">${message || (items.length?'Review your selections and copy your request for WeChat.':'Describe your project or choose styles from the catalog.')}</p>
       <div class="quote-list">${rows}</div>
-      <div class="quote-total"><a class="under" href="collections.html">${items.length?'Add more styles':'Choose styles'}</a>
+      <div class="quote-total"><a class="under" href="collections.html${showModels?'?view=model':''}">${items.length?'Add more styles':'Choose styles'}</a>
         <span id="total">${items.length?pieceCount(sum()):''}</span></div>
       <form class="buyer">
         <label>Inquiry type<select name="type" class="select"><option>Wholesale pricing</option><option>Sample request</option><option>Custom development</option></select></label>
@@ -583,6 +614,7 @@
       openDrawer(d.open);
     }else if('piece' in d)product(d.piece);
     else if('close' in d){if(film.open)film.close();else closeOrBack()}
+    else if('keyword' in d)copy(DINGHE.keyword,'Search terms copied. Paste them in the 1688 search bar.');
     else if('company' in d)copy(DINGHE.company,'Company name copied. Paste it in the 1688 search bar.');
     else if('wechat' in d)copy(wechat,'WeChat ID copied. Search for '+wechat+' in WeChat.',panel.open?$('.panel-note',content):null);
     else if('save' in d){

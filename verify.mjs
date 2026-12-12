@@ -64,3 +64,21 @@ for(const name of ['assets/video/light-and-form.mp4','assets/video/lionhead-post
 assets.add('assets/tennis/motion-square.webp');
 for(const name of assets)assert.ok(statSync(name).size>0,name);
 console.log('Verified '+pages.length+' pages, '+links+' local references, 18 products, 54 original photos, 18 dedicated on-model images, '+assets.size+' media paths, structured data and sitemap.');
+const contact=read('contact.html');
+assert(contact.includes('data-keyword')&&contact.includes('data-company'));
+for(const key of ['keyword','company']) {
+ const value=config.match(new RegExp(key+": '([^']+)'"))[1];
+ assert(contact.includes('>'+value+'<'));
+}
+const crypto=await import('node:crypto');
+const digest=file=>crypto.createHash('sha256').update(readFileSync(file)).digest('hex');
+const thumbs=catalog.map(p=>'assets/on-model/thumbs/'+p.id+'.webp');
+for(const list of [catalog.map(p=>p.model),thumbs]){
+ assert.equal(new Set(list.map(digest)).size,catalog.length,'Duplicated styling photo');
+}
+for(const f of pages){
+ const html=read(f);
+ assert(!html.includes('<span>View details</span>'),'Keep the bottom of each styling image visible');
+ assert(html.includes('href="collections.html?view=model">On model</a>'));
+}
+console.log('Verified 18 distinct full images and thumbnails, the direct on-model navigation and both supplier copy labels.');

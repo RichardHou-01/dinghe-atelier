@@ -6,15 +6,16 @@ Dinghe Jewelry is a wholesale showroom for tennis chains, bracelets, Cuban links
 
 ## Inquiries
 
-Choose a style, finish, length or pendant configuration, and quantity. Add it to the inquiry list. Matching selections merge. The buyer can copy an English request, share it on supported devices or download CSV. The buyer sends the request to **taoj99999** in WeChat. No message is transmitted automatically. Saved styles and selected items remain in the current browser. Form drafts use session storage.
+Choose a style, finish, length or pendant configuration, and quantity. Add it to the inquiry list. Matching selections merge. The buyer can copy an English request, share it on supported devices or download CSV. The buyer sends the request to **taoj99999** in WeChat. No message is transmitted automatically. Copied style links preserve finish, length or configuration, and the on-model view. The CSV includes links to the selected variants. Saved styles and selected items remain in the current browser. Form drafts use session storage.
 
 ## Editing
 
 The GitHub Pages edition serves the repository root. The hosted edition serves `dist/`. Use the directory containing `index.html` as the web root. There are 24 static pages. No package installation is required to serve the site. Run `node verify.mjs` inside the web root and `node --check app.js` to check local references and JavaScript.
 
 - Product data and on-model image mappings live in `catalog.js`. Keep the three original product photos per style and a separate on-model image and thumbnail.
-- Edit the contact and shared 1688 URL in `config.js`. The company name on the Contact page lets a buyer find Dinghe in the 1688 app. Rebuild the site after changing the URL so the QR code and static links stay consistent.
+- Edit the contact and shared 1688 URL in `config.js`. The Contact page includes the supplier QR, a copyable search phrase and the full company name for buyers using the 1688 app. Rebuild the site after changing the URL so the QR code and static links stay consistent.
 - To repoint the site, install Python packages `pymupdf>=1.24.2` and `reportlab`, then run `python3 production/retarget.py https://your-domain.example/` from the project root. Include the subpath for Pages deployments. This regenerates the HTML, the 1688 QR code, metadata, the sitemap, and all 21 catalog links.
 - The homepage uses quiet, inline video and respects reduced-motion settings. Select **Watch the film** for the 36-second cut with music. The portrait scenes use still portraits and animated light. The product studies use rendered jewelry.
 - [Happy Wan shot list, reference frames and prompts](production/happy-wan/README.md) support a separate motion pass. Only the optimized assets in `assets/` are needed for playback.
 
+[Happy Wan shot selector](https://richardhou-01.github.io/dinghe-atelier/production/happy-wan/) provides three matching pairs of landscape and portrait first frames. See the shot list for the editing instructions. Use render_web.py to preview replacement clips in the five web edits before publication.
