@@ -54,7 +54,7 @@ for(const f of pages){
 }
 assert.equal(canonical.size,pages.length);
 for(const match of read('styles.css').matchAll(/assets\/[a-z0-9.\/-]+/gi))assets.add(match[0]);
-for(const name of ['hero','hero-compact','hero-mobile','motion','motion-square','macro','story','campaign','social']) {
+for(const name of ['hero','hero-compact','hero-mobile','motion','motion-square','macro','story','campaign','social','graphite']) {
  const asset='assets/films/'+name+'.mp4';assets.add(asset);
  const buf=readFileSync(asset);
  assert(buf.indexOf('moov')>0 && buf.indexOf('moov')<buf.indexOf('mdat'),name);
@@ -82,3 +82,18 @@ for(const f of pages){
  assert(html.includes('href="collections.html?view=model">On model</a>'));
 }
 console.log('Verified 18 distinct full images and thumbnails, the direct on-model navigation and both supplier copy labels.');
+
+for(const file of ['index.html','lookbook.html','our-story.html','style-tennis-chain-4.html']){
+ const html=read(file);
+ assert(!html.match(/data-open="(film|vertical|archive)"|Watch the film/i),file);
+ assert(html.includes('id="reel-campaign"'),file);
+ const films=html.match(/<video[^>]*data-src=[^>]*>/g);
+ for(const tag of films)for(const attr of ['muted','autoplay','loop','playsinline'])assert(tag.includes(' '+attr),file+' '+attr);
+ if(file==='lookbook.html')assert.equal(films.length,3);
+}
+for(const n of ['hero','hero-compact']){
+ const file='assets/films/'+n+'.webp';
+ assert(readFileSync(file).indexOf('ANIM')>0 && statSync(file).size<1000000,file);
+}
+assert(read('app.js').includes('assets/films/graphite.mp4'));
+console.log('Inline video checks passed for the campaign, vertical film, archive, signature gallery and both hero fallbacks.');

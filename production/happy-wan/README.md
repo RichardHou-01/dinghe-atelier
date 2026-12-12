@@ -2,6 +2,8 @@
 
 [打开首帧与提示词页面](https://richardhou-01.github.io/dinghe-atelier/production/happy-wan/) · [查看正片](../../assets/films/campaign.mp4)
 
+目前银链开场采用了三维运镜样片 [Graphite · 5s](https://richardhou-01.github.io/dinghe-atelier/assets/films/graphite.mp4)，用已有造型图做三维投影，头颈和镜头有小幅运动，链条上的镶座和锆石单独渲染。西装和夜景仍用灯光变化。以下提示可用于后续人物补拍。
+
 开场先用 [01 首帧](references/graphite.png)。选图生视频、横屏 16∶9、5 秒、低运动幅度。如果有独立人物参考栏，再放 [模特 A 设定图](references/casting-a.png)。只有一个上传位时仅上传首帧。多宫格设定图不要作为首帧。
 
 ## 可直接粘贴的开场提示词

@@ -28,8 +28,8 @@
   const colors = {Silver:'Silver',Gold:'Gold',Rose:'Rose gold'};
   const categories = {chains:'Cuban Links',tennis:'Tennis',pendants:'Pendants'};
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const panel = $('#panel'), film = $('#film'), content = $('.panel-body');
-  const isOpen = () => panel.open || film.open;
+  const panel = $('#panel'), content = $('.panel-body');
+  const isOpen = () => panel.open;
   let toast;
   function announce(text) {
     const el = $('#notice');
@@ -113,23 +113,108 @@
     const go=()=>{if(Number.isFinite(v.duration))v.currentTime=Math.min(seconds,v.duration-.042)};
     if(v.readyState)go();else v.addEventListener('loadedmetadata',go,{once:true});
   }
+  function fileFor(v){
+    return mobile.matches&&v.dataset.mobile?(tall.matches?v.dataset.mobile:v.dataset.compact):v.dataset.src||v.dataset.story;
+  }
   function source(v) {
-    const file=mobile.matches&&v.dataset.mobile?(tall.matches?v.dataset.mobile:v.dataset.compact):v.dataset.src||v.dataset.story;
+    const file=fileFor(v);
+    if(v===hero&&!v.hasAttribute('src')&&!reduced.matches&&!v.error&&v.querySelector('source'))return;
     if(v.id==='motion')v.poster=mobile.matches?'assets/tennis/motion-square.webp':'assets/tennis/motion.webp';
     if(v.getAttribute('src')!==file){v.classList.remove('ready');v.src=file;v.load()}
   }
+  const backup=$('.film-backup');
+  function useBackup(active){
+    if(!backup)return;
+    if(active && !minimize()){
+      const img=mobile.matches?backup.dataset.small:backup.dataset.wide;
+      if(backup.getAttribute('src')!==img)backup.src=img;
+      backup.hidden=false;
+    }else{backup.hidden=true;backup.removeAttribute('src')}
+    $('.progress').hidden=!backup.hidden||!!hero.error;
+  }
   function paintControl(v){
-    const toggle=clips.get(v).toggle, playing=!v.paused;
+    const {toggle,sound}=clips.get(v);
+    const playing=!v.paused || (v===hero && !backup.hidden);
     toggle.innerHTML=icon(playing?'pause':'play');
     toggle.setAttribute('aria-label',(playing?'Pause ':'Play ')+toggle.dataset.label);
+    if(sound){
+      sound.innerHTML=icon(v.muted?'silent':'sound');
+      sound.setAttribute('aria-label',(v.muted?'Unmute ':'Mute ')+toggle.dataset.label);
+      sound.setAttribute('aria-pressed',String(!v.muted));
+    }
+  }
+  function inView(v,s){
+    return (s.visible || v.webkitDisplayingFullscreen || document.fullscreenElement?.contains(v)) &&
+      !v.closest('[hidden]') && !document.hidden && !isOpen();
   }
   function playback(){
     for(const [v,s] of clips){
-      if(!s.visible||document.hidden||isOpen()||!s.run){v.pause();continue}
-      source(v);v.muted=true;
-      if(v.paused)v.play().catch(err=>{if(err.name!=='AbortError'){s.run=false;paintControl(v)}});
+      const visible=inView(v,s),run=visible&&s.run;
+      v.autoplay=!!run;
+      if(!run){
+        if(!v.paused)v.pause();
+        if(!visible&&!v.muted)v.muted=true;
+        if(v===hero&&!backup.hidden)useBackup(false);
+        paintControl(v);continue;
+      }
+      if(s.blocked){
+        if(v===hero)useBackup(true);
+        paintControl(v);continue;
+      }
+      source(v);
+      if(v.paused)v.play().catch(err=>{
+        if(err.name==='AbortError'||!s.run||!inView(v,s))return;
+        s.blocked=true;
+        if(v===hero)useBackup(true);
+        paintControl(v);
+      });
     }
-    if(study && (isOpen()||document.hidden||!sceneVisible)) study.pause();
+    if(study && (isOpen()||document.hidden||!sceneVisible))study.pause();
+  }
+  function unlock(){
+    let retry=false;
+    clips.forEach((s,v)=>{if(inView(v,s)&&s.run&&v.paused){s.blocked=false;retry=true}});
+    if(retry)playback();
+  }
+  for(const evt of ['WeixinJSBridgeReady','touchend','pointerup','keydown']){
+    document.addEventListener(evt,e=>{
+      if(!e.target.closest?.('button,input,a,select'))unlock();
+    },{passive:true});
+  }
+  window.addEventListener('pageshow',()=>{playback();unlock()});
+  function wireTransport(v,s){
+    const box=v.closest('.screen');
+    if(!box)return;
+    const sound=$('.volume',box),seek=$('input',box),time=$('.elapsed',box),expand=$('.enlarge',box);
+    s.sound=sound;
+    const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+    const position=()=>{
+      seek.value=v.currentTime;time.textContent=clock(v.currentTime);
+      seek.style.setProperty('--played',100*v.currentTime/Number(seek.max)+'%');
+      seek.setAttribute('aria-valuetext',clock(v.currentTime)+' of '+clock(Number(seek.max)));
+    };
+    v.addEventListener('timeupdate',position);
+    v.onvolumechange=()=>paintControl(v);
+    seek.oninput=()=>{source(v);seekVideo(v,Number(seek.value))};
+    sound.onclick=()=>{
+      if(v.muted)for(const [other] of clips)if(other!==v)other.muted=true;
+      v.muted=!v.muted;
+      if(!v.muted){s.blocked=false;s.run=true;playback()}
+      paintControl(v);
+    };
+    function screenLabel(){
+      expand.setAttribute('aria-label',document.fullscreenElement===box?'Exit full screen':'Full screen');
+    }
+    if(!box.requestFullscreen&&!v.webkitEnterFullscreen)expand.hidden=true;
+    document.addEventListener('fullscreenchange',screenLabel);
+    expand.onclick=async()=>{
+      try{
+        if(document.fullscreenElement===box)await document.exitFullscreen();
+        else if(box.requestFullscreen)await box.requestFullscreen();
+        else v.webkitEnterFullscreen();
+      }catch{if(v.webkitEnterFullscreen&&v.readyState)v.webkitEnterFullscreen();else announce('Full screen is unavailable in this browser.')}
+    };
+    position();
   }
   function progress(){
     if(!hero)return;
@@ -143,33 +228,64 @@
   }
   const observer=new IntersectionObserver(entries=>{
     entries.forEach(e=>{
-      if(clips.has(e.target))clips.get(e.target).visible=e.isIntersecting;
+      if(clips.has(e.target)){
+        const entry=clips.get(e.target);
+        const visible=e.isIntersecting&&e.intersectionRatio>=(e.target.closest('.screen') ? .22 : .02);
+        if(visible&&!entry.visible)entry.blocked=false;
+        entry.visible=visible;
+      }
       else if(e.target===study){
         sceneVisible=e.isIntersecting;
         if(sceneVisible&&!minimize()){source(study);scrollUpdate()}
       }else if(e.isIntersecting){e.target.classList.remove('pending');observer.unobserve(e.target)}
     });playback();
-  },{threshold:.02});
-  $$('video[data-src]').forEach(v=>{
-    const toggle=$('[data-video="'+v.id+'"]');
-    const state={visible:false,run:!minimize(),toggle};clips.set(v,state);
-    toggle.onclick=()=>{state.run=v.paused;playback()};
-    v.onplay=v.onpause=()=>paintControl(v);
-    v.onplaying=()=>{v.classList.add('ready');paintControl(v)};
-    v.onerror=()=>{
-      v.classList.remove('ready');state.run=false;toggle.hidden=true;
-      if(v===hero)$('.progress').hidden=true;
-      if(v.id==='cut')$('.spin-control').hidden=true;
+  },{threshold:[0,.02,.22]});
+  function registerClip(v){
+    const toggle=$('[data-video="'+v.id+'"]'),r=v.getBoundingClientRect();
+    const state={visible:r.height>0&&r.bottom>0&&r.top<innerHeight,run:!minimize(),toggle,blocked:false};
+    clips.set(v,state);
+    v.defaultMuted=true;v.muted=true;v.playsInline=true;
+    if(minimize())v.autoplay=false;
+    wireTransport(v,state);
+    toggle.onclick=()=>{
+      state.run=v.paused && !(v===hero&&!backup.hidden);
+      state.blocked=false;
+      if(state.run)state.visible=true;
+      playback();
     };
+    v.onplay=()=>{if(!state.run||!inView(v,state)){v.pause();return}paintControl(v)};
+    v.onpause=()=>paintControl(v);
+    v.onplaying=()=>{
+      state.blocked=false;v.classList.add('ready');
+      if(v===hero)useBackup(false);
+      paintControl(v);
+    };
+    v.onerror=()=>{
+      v.classList.remove('ready');state.blocked=true;
+      if(v===hero){
+        if(state.run&&inView(v,state))useBackup(true);
+      }else if(v.closest('.screen')){
+        const box=v.closest('.screen');
+        if(!$('.file-link',box)){
+          const link=document.createElement('a');link.className='file-link';
+          link.href=v.dataset.src;link.textContent='Open film';box.append(link);
+          $('.transport',box).hidden=true;
+        }
+      }else if(v.id==='cut')$('.spin-control').hidden=true;
+      paintControl(v);
+    };
+    if(!v.paused&&v.readyState>=2)v.onplaying();
     observer.observe(v);
-  });
+  }
+  $$('video[data-src]').forEach(registerClip);
+  playback();
   $$('.reveal').forEach(e=>{if(!minimize())e.classList.add('pending');observer.observe(e)});
   if(hero){
     hero.ontimeupdate=hero.onseeked=progress;
-    function choose(i){const state=clips.get(hero);source(hero);state.run=true;seekVideo(hero,breaks()[i]);playback()}
+    function choose(i){const state=clips.get(hero);source(hero);state.run=true;state.blocked=false;seekVideo(hero,breaks()[i]);playback()}
     $$('[data-seek]').forEach(btn=>btn.onclick=()=>choose(+btn.dataset.seek));
     swipe(stage,dir=>{const i=breaks().filter(x=>x<=hero.currentTime).length-1;choose((i+dir+3)%3)});
-    for(const m of [mobile,tall])m.addEventListener('change',()=>{if(hero.hasAttribute('src')){source(hero);playback()}});
+    for(const m of [mobile,tall])m.addEventListener('change',()=>{if(!minimize()||clips.get(hero).run){hero.src=fileFor(hero);hero.load();playback()}});
   }
   const move=$('#motion');
   if(move)mobile.addEventListener('change',()=>{if(move.hasAttribute('src')){source(move);playback()}});
@@ -210,8 +326,8 @@
   let raf=0;
   addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;scrollUpdate()})},{passive:true});
   scrollUpdate();
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)$('video',film).pause();playback()});
-  reduced.addEventListener('change',()=>{clips.forEach(s=>s.run=!minimize());seq?.classList.toggle('still',minimize());playback()});
+  document.addEventListener('visibilitychange',playback);
+  reduced.addEventListener('change',()=>{clips.forEach(s=>{s.run=!minimize();s.blocked=false});seq?.classList.toggle('still',minimize());playback()});
 
   const grid=$('#grid');
   function renderGrid(cat='all'){
@@ -306,16 +422,9 @@
     a.append(image);
   }));
 
-  const films={
-    film:['Built to Shine.','films/campaign.mp4','editorial/graphite.webp','tennis-chain-4'],
-    vertical:['Built to Shine.','films/social.mp4','editorial/portrait.webp','tennis-chain-4'],
-    archive:['Light & Form','video/light-and-form.mp4','video/lionhead-poster.webp','lionhead-xl']
-  };
-
   let screen='',backTo='',searchTerm='',returnFocus=null;
   function openView(name,markup) {
     menu(false);
-    if(film.open) film.close();
     if(!panel.open) returnFocus=document.activeElement;
     panel.className=name;
     screen=name;
@@ -329,7 +438,6 @@
   }
   function closeAll(){
     if(panel.open)panel.close();
-    if(film.open)film.close();
   }
   function closeOrBack() {
     if(screen==='product' && backTo) openDrawer(backTo); else closeAll();
@@ -340,38 +448,27 @@
   panel.onclose=()=>{
     screen='';backTo='';
     if(location.hash.startsWith('#style-')||location.hash==='#inquiry')history.replaceState(null,'',location.pathname+location.search);
-    if(returnFocus?.isConnected && !film.open) returnFocus.focus({preventScroll:true});
+    if(returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
     resume();
   };
   panel.oncancel=e=>{
     if(backTo && screen==='product'){e.preventDefault();closeOrBack()}
   };
-  film.onclose=()=>{if(location.hash==='#film')history.replaceState(null,'',location.pathname+location.search);const player=$("video",film);player.pause();player.removeAttribute("src");player.load();resume()};
-  [film,panel].forEach(dialog=>dialog.addEventListener('click',e=>{
+  [panel].forEach(dialog=>dialog.addEventListener('click',e=>{
     if(e.target!==dialog) return;
     const rect=dialog.getBoundingClientRect();
     if(e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom) closeAll();
   }));
-  function playFilm(name) {
-    const [title,src,poster,id]=films[name], v=$('video',film);
-    menu(false);if(panel.open)panel.close();
-    film.classList.toggle('vertical',name==='vertical');
-    $('h2',film).textContent=title;
-    const link=$('a',film);link.href='style-'+id+'.html';link.textContent=byId.get(id).name;
-    v.poster='assets/'+poster;v.src='assets/'+src;v.muted=false;
-    film.showModal();playback();v.play().catch(()=>{});
-  }
   function result(p){
     return `<div class="result"><button class="side" data-piece="${p.id}"><img src="${thumb(p)}" alt=""><span><strong>${p.name}</strong><small>${p.spec}</small></span></button>${saveBtn(p)}</div>`;
   }
   function openDrawer(name){
-    if(Object.hasOwn(films,name))return playFilm(name);
     if(name==='quote')return quote();
     backTo='';
     let title,body;
     if(name==='menu'){
       title='Dinghe';
-      body=`<nav><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="collections.html?view=model">On model</a><a href="lookbook.html">Lookbook</a><a href="our-story.html">Our Story</a><a href="wholesale.html">Wholesale &amp; Customization</a><a href="contact.html">Contact</a><button data-open="saved">Saved styles (${saved.size})</button><button data-open="film">Watch the film</button></nav>
+      body=`<nav><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="collections.html?view=model">On model</a><a href="lookbook.html">Lookbook</a><a href="our-story.html">Our Story</a><a href="wholesale.html">Wholesale &amp; Customization</a><a href="contact.html">Contact</a><button data-open="saved">Saved styles (${saved.size})</button><a href="lookbook.html#campaign">Campaign films</a></nav>
        <a class="under" href="assets/Dinghe-Wholesale.pdf" download>Download catalog ${icon('download')}</a><button class="btn dark" data-open="quote">Request a quote</button>`;
 
     } else if(name==='search'){
@@ -418,7 +515,9 @@
     const startOnModel=page?modelQuery():showModels && !panel.open;
     const first=page && p.colors.includes(preset)?preset:startOnModel?p.modelFinish:['bubble-king-22','diamond-cut-12','dragon','jet-set'].includes(p.id)?'Gold':p.colors[0];
     const tag=page?'h1':'h2',suggested=!page?'<a class="under" data-full>Full details</a>':'';
-    const markup=`<div class="gallery">
+    const wearable=page&&p.id==='tennis-chain-4';
+    const take=wearable?`<div class="try-on" hidden><video id="wear" data-src="assets/films/graphite.mp4" poster="assets/editorial/graphite.webp" aria-label="Tennis Chain 4 on model in silver, animated styling reference" autoplay muted loop playsinline webkit-playsinline preload="none"></video><button type="button" class="ic toggle" data-video="wear" data-label="on-model film" aria-label="Play on-model film">${icon('play')}</button></div>`:'';
+    const markup=`<div class="gallery">${take}
       <button type="button" class="zoom" aria-label="Zoom product image" aria-pressed="false"><img src="${allPhotos(p,first)[0][0]}" alt="${p.name}"><span class="round">${icon('expand')}</span></button>
       <button class="view-model" type="button" aria-pressed="false">On model</button><span class="gallery-label" aria-live="polite"></span><div class="gallery-strip" role="group" aria-label="Product views"></div></div>
       <div class="detail"><p class="kicker">${categories[p.cat]}</p><${tag} ${page?'':'id="panel-title"'}>${p.name}</${tag}>
@@ -440,7 +539,8 @@
     const scope=page?$('#product'):$('.piece',content), find=s=>$(s,scope);
     const zoom=find('.zoom'),full=find('.zoom img'),note=find('.panel-note'),form=find('.configure');
     let view=0,gallery=[],finish=first;
-    const switcher=find('.view-model');
+    const switcher=find('.view-model'),takeBox=find('.try-on'),wear=find('#wear');
+    if(wear){registerClip(wear);swipe(wear,dir=>showImage(view+dir))}
     const sizeField=form.elements.size;
     if(page && p.sizes.includes(params.get('size')))sizeField.value=params.get('size');
     const url=()=>styleLink(p,finish,sizeField.value,gallery[view]?.[2]==='model');
@@ -454,6 +554,15 @@
       zoom.setAttribute('aria-pressed','false');
       const [src,caption,kind]=gallery[view];
       const isModel=kind==='model';
+      if(wear){
+        const active=kind==='wear';
+        takeBox.hidden=!active;zoom.hidden=active;
+        const s=clips.get(wear);
+        const bounds=wear.getBoundingClientRect();
+        s.visible=active&&bounds.bottom>0&&bounds.top<innerHeight;
+        if(active&&!initial){s.run=true;s.blocked=false}
+        playback();
+      }
       switcher.textContent=isModel?'Product':'On model';
       switcher.setAttribute('aria-pressed',String(isModel));
       switcher.setAttribute('aria-label',isModel?'Show product photo':'Show on model');
@@ -467,9 +576,11 @@
       // Only the signature style has a dedicated on-model photo for both finishes.
       const keepModel=initial?startOnModel:gallery[view]?.[2]==='model'&&(p.id==='tennis-chain-4'||c===p.modelFinish);
       finish=c;gallery=allPhotos(p,c);
-      find('.gallery-strip').innerHTML=gallery.map(([src,caption],i)=>`<button data-image="${i}" aria-label="View ${caption}"><img src="${src}" alt=""></button>`).join('');
+      const hasTake=wearable&&c==='Silver';
+      if(hasTake)gallery.push(['assets/editorial/graphite.webp','On model · Silver · 3D film','wear']);
+      find('.gallery-strip').innerHTML=gallery.map(([src,caption,kind],i)=>`<button data-image="${i}" aria-label="View ${caption}"><img src="${src}" alt="">${kind==='wear'?icon('play'):''}</button>`).join('');
       $$('[data-image]',scope).forEach(el=>el.onclick=()=>showImage(+el.dataset.image));
-      showImage(keepModel ? 1 : 0,initial);
+      showImage(keepModel ? 1 : hasTake&&initial&&!minimize()?gallery.length-1:0,initial);
     }
     switcher.onclick=()=>showImage(view===1?0:1);
     chooseFinish(first,true);
@@ -634,7 +745,7 @@
       if(d.kind){draft.type=d.kind;rememberDraft()}
       openDrawer(d.open);
     }else if('piece' in d)product(d.piece);
-    else if('close' in d){if(film.open)film.close();else closeOrBack()}
+    else if('close' in d){closeOrBack()}
     else if('keyword' in d)copy(DINGHE.keyword,'Search terms copied. Paste them in the 1688 search bar.');
     else if('company' in d)copy(DINGHE.company,'Company name copied. Paste it in the 1688 search bar.');
     else if('wechat' in d)copy(wechat,'WeChat ID copied. Search for '+wechat+' in WeChat.',panel.open?$('.panel-note',content):null);
@@ -656,7 +767,7 @@
     const hash=location.hash.slice(1);
     if(hash.startsWith('style-')&&byId.has(hash.slice(6)))product(hash.slice(6));
     if(hash==='inquiry')quote();
-    if(hash==='film')playFilm('film');
+    if(hash==='film'){if($('#campaign'))$('#campaign').scrollIntoView();else location.replace('lookbook.html#campaign')}
     if(grid&&grid.dataset.front==='0')renderGrid(hash);
   }
   if($('#product'))product($('#product').dataset.id,true);
