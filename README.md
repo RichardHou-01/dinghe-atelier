@@ -1,20 +1,20 @@
-# Dinghe Jewelry
+# DINGHE · Built to Shine.
 
-The independent wholesale edition of the [Dinghe storefront](https://github.com/RichardHou-01/dinghe-jewelry/tree/4534ee912336acadb74a127a66307d9cf4fb74cc). This is a static, English-language site with self-hosted fonts and media. It needs no build step or server-side dependencies.
+[Showroom](https://richardhou-01.github.io/dinghe-atelier/) · [18 styles on model](https://richardhou-01.github.io/dinghe-atelier/collections.html?view=model) · [Campaign film](https://richardhou-01.github.io/dinghe-atelier/assets/films/campaign.mp4) · [Wholesale catalog](https://richardhou-01.github.io/dinghe-atelier/assets/Dinghe-Wholesale.pdf)
 
-## Buyer experience
+Dinghe Jewelry is a wholesale showroom for tennis chains, bracelets, Cuban links and pendants. Use **Product** and **On model** in Collections to compare catalog photography with AI styling references. Switch the finish to review the corresponding catalog photo or a comparison image. The model caption identifies the finish pictured. Confirm dimensions, finish and stone details with a sample.
 
-- Three collection covers with responsive art direction, animated highlights, pause and swipe controls, and reduced motion support.
-- Eighteen searchable profiles with three photographs each. A buyer can save styles, select variants, magnify photographs and copy a direct link such as `#style-lionhead-xl`.
-- The inquiry list combines matching variants and supports an email draft, clipboard copy and CSV export. Saved styles and selected product variants stay in the current browser. A buyer must send the draft from their own email app.
-- A [three-page wholesale catalog](assets/Dinghe-Wholesale.pdf) and [15-second film](assets/video/light-and-form.mp4). The workshop turntable uses a prerendered optical simulation that can be scrubbed by touch, mouse or keyboard.
+## Inquiries
 
-## Maintenance
+Choose a style, finish, length or pendant configuration, and quantity. Add it to the inquiry list. Matching selections merge. The buyer can copy an English request, share it on supported devices or download CSV. The buyer sends the request to **taoj99999** in WeChat. No message is transmitted automatically. Saved styles and selected items remain in the current browser. Form drafts use session storage.
 
-Serve this directory at the root or under a project path. GitHub Pages can serve the root of the main branch. Run `node verify.mjs` to validate the catalog and asset references.
+## Editing
 
-Edit `catalog.js` for the assortment and `index.html` for contact details. The downloadable PDF has its own email links. Update those links if the trade address changes. The site has no order-processing service, tracking scripts or payment collection.
+The GitHub Pages edition serves the repository root. The hosted edition serves `dist/`. Use the directory containing `index.html` as the web root. There are 24 static pages. No package installation is required to serve the site. Run `node verify.mjs` inside the web root and `node --check app.js` to check local references and JavaScript.
 
-## Assets
+- Product data and on-model image mappings live in `catalog.js`. Keep the three original product photos per style and a separate on-model image and thumbnail.
+- Edit the contact and shared 1688 URL in `config.js`. The company name on the Contact page lets a buyer find Dinghe in the 1688 app. Rebuild the site after changing the URL so the QR code and static links stay consistent.
+- To repoint the site, install Python packages `pymupdf>=1.24.2` and `reportlab`, then run `python3 production/retarget.py https://your-domain.example/` from the project root. Include the subpath for Pages deployments. This regenerates the HTML, the 1688 QR code, metadata, the sitemap, and all 21 catalog links.
+- The homepage uses quiet, inline video and respects reduced-motion settings. Select **Watch the film** for the 36-second cut with music. The portrait scenes use still portraits and animated light. The product studies use rendered jewelry.
+- [Happy Wan shot list, reference frames and prompts](production/happy-wan/README.md) support a separate motion pass. Only the optimized assets in `assets/` are needed for playback.
 
-The collection covers are AI-assisted campaign compositions based on the original jewelry photographs. Refer to the product galleries for the individual styles. The film combines a custom ray-traced stone and original instrumental score with material from the original Lionhead XL clip. The optical renderer and sound synthesis source are in `production/`. Cormorant Garamond and DM Sans are distributed with their SIL Open Font Licenses in `assets/fonts/`.

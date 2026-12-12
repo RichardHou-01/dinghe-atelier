@@ -21,12 +21,12 @@
     't-square-20':{Gold:0,Silver:0,Rose:0}
   };
   function chosenPhoto(p,finish){
+    if(p.id==='tennis-chain-4') return 'assets/tennis/dark-'+(finish==='Gold'?'3':'2')+'.webp';
     const index=finishes[p.id]?.[finish];
     return index ? photo(p,index) : thumb(p);
   }
   const colors = {Silver:'Silver',Gold:'Gold',Rose:'Rose gold'};
   const categories = {chains:'Cuban Links',tennis:'Tennis',pendants:'Pendants'};
-  const email = $('footer .email').textContent;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const panel = $('#panel'), film = $('#film'), content = $('.panel-body');
   const isOpen = () => panel.open || film.open;
@@ -54,7 +54,7 @@
     return p && p.sizes.includes(row.size) && p.colors.includes(row.color) &&
       Number.isInteger(row.qty) && row.qty >= 1 && row.qty <= 999999;
   });
-  const draft = {type:'Wholesale pricing',company:'',country:'',notes:''};
+  const draft = {type:'Wholesale pricing',company:'',country:'',buyerName:'',email:'',notes:''};
   function sync() {
     $$('.saved-badge').forEach(el => {el.hidden = saved.size === 0});
     $$('.saved-button').forEach(el => el.setAttribute('aria-label', `Saved styles (${saved.size})`));
@@ -68,14 +68,6 @@
   }
 
   const head = $('#header'), nav = $('.nav-toggle'), stage = $('.stage');
-  const onScroll = () => {
-    head.classList.toggle('stuck', scrollY > 42);
-    if (scrollY < stage.offsetHeight + 60 && !reduced.matches) {
-      $('.visual').style.setProperty('--shift', Math.max(0,scrollY * .13) + 'px');
-    }
-  };
-  addEventListener('scroll',onScroll,{passive:true});
-  onScroll();
   function menu(open) {
     $('#categories').hidden = !open;
     head.classList.toggle('expanded',open);
@@ -88,109 +80,6 @@
     if(e.key === 'Escape' && !$('#categories').hidden) {menu(false);nav.focus()}
   });
   $('#year').textContent = new Date().getFullYear();
-
-  /* Campaign. Points track metal edges and stones in the three source images.
-     The light pass runs only while the cover is on screen. */
-  const campaigns = [
-    {title:'Cuban <em>Links</em>',id:'bubble-king-22',caption:'22 mm · Gold finish',
-     text:'Hand-set pavé chains in three finishes, crafted in Guangzhou for brands and wholesale buyers.',
-     glints:[[694,223],[816,550],[1054,424],[1011,755],[1288,792],[1491,703],[1346,430],[1584,285],[945,434],[912,106],[747,482],[1156,503]]},
-    {title:'Tennis <em>Jewelry</em>',id:'fade-tennis',caption:'3–5 mm · Silver finish',
-     text:'From a single line of round stones to graduated settings, explore chains and bracelets for your collection.',
-     glints:[[1253,727],[1186,792],[1443,640],[1508,513],[1110,718],[882,653],[1588,390],[995,734],[788,494]]},
-    {title:'<em>Pendants</em>',id:'lionhead-xl',caption:'Lion pendant · Silver finish',
-     text:'Sculpted silhouettes with hand-set stones. Choose a standalone pendant or pair it with a chain.',
-     glints:[[1352,94],[1320,418],[1100,342],[1258,573],[1054,624],[1408,704],[957,406],[1209,861],[1493,317]]}
-  ];
-  const layers = $$('.campaign');
-  const frames = layers.map(layer => {
-    const frame = document.createElement('div'), image = $('img',layer);
-    frame.className = 'frame';frame.append(image);layer.append(frame);
-    return frame;
-  });
-  const glimmer = document.createElement('canvas');
-  glimmer.width = 1672; glimmer.height = 941; glimmer.className = 'glimmer';
-  const light = glimmer.getContext('2d');
-  const totalTime = 14500;
-  let current = 0, elapsed = 0, tick = 0, lastRender = 0, playing = !reduced.matches, visible = true, frameTask = 0;
-  let cursor = null;
-  function star(x,y,r,opacity,angle) {
-    if(r < .2 || !light) return;
-    light.save();light.translate(x,y);light.rotate(angle);light.globalAlpha = opacity;
-    const halo=light.createRadialGradient(0,0,0,0,0,r*.84);
-    halo.addColorStop(0,'rgba(255,255,255,1)');halo.addColorStop(.12,'rgba(255,247,222,.6)');
-    halo.addColorStop(.38,'rgba(255,220,163,.16)');halo.addColorStop(1,'rgba(255,217,169,0)');
-    light.fillStyle=halo;light.fillRect(-r,-r,r*2,r*2);
-    light.fillStyle='#fff9e9';
-    for(let a=0;a<4;a++){
-      light.beginPath();light.moveTo(-r*.065,0);light.quadraticCurveTo(-1,-1,0,-r);
-      light.quadraticCurveTo(1,-1,r*.065,0);light.fill();light.rotate(Math.PI/2);
-    }
-    light.restore();
-  }
-  function paint(t) {
-    if (!light) return;
-    light.clearRect(0,0,1672,941);
-    for(const [i,[x,y]] of campaigns[current].glints.entries()){
-      const v = (t/980 + i*1.753) % 5.7;
-      const near = cursor ? Math.max(0, 1-Math.hypot(cursor.x-x,cursor.y-y)/190) : 0;
-      const brightness = Math.min(1, near + (v < 1.24 ? Math.sin(Math.PI*v/1.24)**3 : 0));
-      if(brightness > .03) star(x,y,brightness*(33+8*(i%3)),brightness*.94,t/3500+i);
-    }
-  }
-  stage.addEventListener('pointermove',e => {
-    if (e.pointerType !== 'mouse' || reduced.matches) return;
-    const box=glimmer.getBoundingClientRect();
-    cursor={x:1672*(e.clientX-box.left)/box.width,y:941*(e.clientY-box.top)/box.height};
-  });
-  stage.addEventListener('pointerleave',()=>{cursor=null});
-  function run(t) {
-    if(!playing || !visible || document.hidden || isOpen()) {frameTask=0;return}
-    if(tick) elapsed += Math.min(t-tick,150);
-    tick=t;
-    if(elapsed>=totalTime) change(current+1);
-    if(t-lastRender>40){
-      stage.style.setProperty('--fraction',.24+.76*elapsed/totalTime);
-      paint(elapsed);lastRender=t;
-    }
-    frameTask=requestAnimationFrame(run);
-  }
-  function playback() {
-    const control = $('#autoplay');
-    for(const frame of frames) for(const anim of frame.getAnimations()){
-      if(anim.transitionProperty==='transform' && !playing)anim.finish();
-    }
-    control.setAttribute('aria-label',playing?'Pause slideshow':'Play slideshow');
-    control.innerHTML=icon(playing?'pause':'play');
-    $('.headline').setAttribute('aria-live',playing?'off':'polite');
-    stage.classList.toggle('paused',!playing);
-    if(!playing) {light?.clearRect(0,0,1672,941);stage.style.setProperty('--fraction',1)}
-    if(frameTask) cancelAnimationFrame(frameTask);
-    tick=0;
-    frameTask=requestAnimationFrame(run);
-  }
-  function change(next,manual=false) {
-    if(manual) playing=false;
-    current=(next+campaigns.length)%campaigns.length;
-    elapsed=0;
-    const c=campaigns[current], p=byId.get(c.id);
-    stage.dataset.current=current;
-    layers.forEach((el,i)=>el.classList.toggle('active',i===current));
-    frames[current].append(glimmer);
-    $('.headline').innerHTML=`<h1>${c.title}</h1><p>${c.text}</p>`;
-    $('[data-hero-link]').dataset.jump=p.cat;
-    $('.feature').dataset.piece=p.id;
-    $('.feature strong').textContent=p.name;
-    $('.feature small').textContent=c.caption;
-    $('.feature').setAttribute('aria-label','View '+ p.name);
-    $('#number').textContent='0'+(current+1);
-    $$('[data-slide]').forEach((el,i)=>el.setAttribute('aria-current',String(i===current)));
-    if(manual)playback();
-  }
-  $('#autoplay').onclick=()=>{playing=!playing;playback()};
-  stage.addEventListener('keydown', e=>{
-    if (e.key==='ArrowLeft'||e.key==='ArrowRight') {e.preventDefault();change(current+(e.key==='ArrowRight'?1:-1),true)}
-  });
   function swipe(node,action) {
     let origin=null;
     node.addEventListener('touchstart',e=>{origin=e.touches.length===1?e.touches[0]:null},{passive:true});
@@ -201,75 +90,207 @@
       if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.7) action(dx<0?1:-1);
     },{passive:true});
   }
-  swipe(stage,dir=>change(current+dir,true));
-  change(0);playback();
-
-  /* Only fetch the turntable when the workshop is near the viewport. */
-  const gem = $('#cut'), slider=$('#rotation');
-  let autoSpin=!reduced.matches && !navigator.connection?.saveData, inView=false;
-  function spin(){
-    if(autoSpin && inView && !document.hidden && !isOpen()) {
-      gem.play().catch(err=>{if(err.name!=='AbortError'){autoSpin=false;spin()}});
-    } else gem.pause();
-    $('#spin-toggle').innerHTML=icon(autoSpin?'pause':'play');
-    $('#spin-toggle').setAttribute('aria-label', autoSpin?'Pause rotation':'Play rotation');
-  }
-  $('#spin-toggle').onclick=()=>{autoSpin=!autoSpin;spin()};
-  slider.oninput=()=>{
-    autoSpin=false;spin();
-    const seek=()=>gem.currentTime=Math.min(gem.duration-.045,Number(slider.value)/24);
-    if(gem.readyState) seek(); else {gem.addEventListener('loadedmetadata',seek,{once:true});gem.load()}
-  };
-  gem.ontimeupdate=()=>{
-    if(!gem.paused) slider.value=Math.round(gem.currentTime*24);
-  };
-  gem.onerror=()=>{$('.spin-control').hidden=true;slider.hidden=true};
-  const scenes=new IntersectionObserver(entries=>entries.forEach(entry=>{
-    if(entry.target===stage){visible=entry.isIntersecting;playback()}
-    else if(entry.target===gem){inView=entry.isIntersecting;spin()}
-    else if(entry.isIntersecting){entry.target.classList.remove('pending');scenes.unobserve(entry.target)}
-  }));
-  scenes.observe(gem);scenes.observe(stage);
-  $$('.reveal').forEach(el=>{el.classList.add('pending');scenes.observe(el)});
-  document.addEventListener('visibilitychange',()=>{spin();playback();if(document.hidden) $('video',film).pause()});
-  reduced.addEventListener('change',()=>{playing=autoSpin=!reduced.matches;spin();playback()});
-
-  /* Collections */
-  let collection='all', expanded=false;
   const saveBtn = (p,extra='') => `<button type="button" class="ic ${extra}" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?'Unsave':'Save'} ${p.name}">${icon('save')}</button>`;
-  function renderGrid(cat=collection,showAll=false) {
-    collection=cat;expanded=showAll;
-    const matches=CATALOG.filter(p=>cat==='all'||p.cat===cat);
-    $('#grid').innerHTML=matches.slice(0,expanded?18:6).map((p,i)=>`
-      <article class="card" style="--i:${i%3}">
-        <button type="button" class="media" data-piece="${p.id}" aria-label="View ${p.name}">
-          <img loading="lazy" src="${thumb(p)}" alt="${p.name}, ${p.spec}" width="512" height="512">
-          <span>View details</span>
-        </button>
-        ${saveBtn(p,'save-card')}
-        <button type="button" class="p-title" data-piece="${p.id}"><h3>${p.name}</h3>${icon('plus')}</button>
-        <div class="p-caption"><span>${p.spec}</span><span class="dots" aria-hidden="true">${p.colors.map(c=>`<i class="swatch ${c}"></i>`).join('')}</span></div>
-      </article>`).join('');
-    $$('.media').forEach(button=>button.addEventListener('pointerenter', e=>{
-      if(e.pointerType!=='mouse'||$('.alt',button))return;
-      const p=byId.get(button.dataset.piece);
-      if(['tennis-chain-4','tennis-classic','t-square-20','portrait'].includes(p.id))return;
-      const image=new Image();image.className='alt';image.alt='';
-      image.onload=()=>image.classList.add('show');image.src=photo(p,1);
-      button.insertBefore(image,$('span',button));
-    }));
-    $('#count').textContent=matches.length+' styles';
-    $('#more').hidden=expanded||matches.length<=6;
-    $$('[data-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===cat)));
-  }
-  $('#more').onclick=()=>{
-    renderGrid(collection,true);
-    $$('.media')[6].focus({preventScroll:true});
-    $$('.media')[6].scrollIntoView({block:'center'});
-  };
-  renderGrid();sync();
 
-  /* Dialog navigation */
+  const wechat = DINGHE.wechat;
+  $$('[data-1688]').forEach(a=>{a.hidden=true;a.removeAttribute('href')});
+  $$('[data-id]:not(#product)').forEach(e => {e.textContent=wechat;e.parentElement.setAttribute('aria-label','Copy WeChat ID '+wechat)});
+  if (DINGHE.store1688) {
+    try {
+      const u = new URL(DINGHE.store1688);
+      if (u.protocol === 'https:' && (u.hostname==='1688.com'||u.hostname.endsWith('.1688.com')) && !u.username && !u.password)
+        $$('[data-1688]').forEach(a=>{a.href=u.href;a.hidden=false});
+    } catch { /* No destination is preferable to an unrelated store. */ }
+  }
+  const mobile=matchMedia('(max-width: 700px) and (orientation: portrait)');
+  const tall=matchMedia('(max-aspect-ratio: 2/5)');
+  const minimize=()=>reduced.matches || navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType||'');
+  const clips=new Map();
+  const hero=$('#hero'),slider=$('#rotation'),seq=$('.sequence'),study=$('#story-video'),scrub=$('#story-scrub');
+  let manual=false,sceneVisible=false,lastWanted=0;
+  const breaks=()=>mobile.matches?[0,3,5,8]:[0,4,6.5,10];
+  function seekVideo(v,seconds) {
+    const go=()=>{if(Number.isFinite(v.duration))v.currentTime=Math.min(seconds,v.duration-.042)};
+    if(v.readyState)go();else v.addEventListener('loadedmetadata',go,{once:true});
+  }
+  function source(v) {
+    const file=mobile.matches&&v.dataset.mobile?(tall.matches?v.dataset.mobile:v.dataset.compact):v.dataset.src||v.dataset.story;
+    if(v.id==='motion')v.poster=mobile.matches?'assets/tennis/motion-square.webp':'assets/tennis/motion.webp';
+    if(v.getAttribute('src')!==file){v.classList.remove('ready');v.src=file;v.load()}
+  }
+  function paintControl(v){
+    const toggle=clips.get(v).toggle, playing=!v.paused;
+    toggle.innerHTML=icon(playing?'pause':'play');
+    toggle.setAttribute('aria-label',(playing?'Pause ':'Play ')+toggle.dataset.label);
+  }
+  function playback(){
+    for(const [v,s] of clips){
+      if(!s.visible||document.hidden||isOpen()||!s.run){v.pause();continue}
+      source(v);v.muted=true;
+      if(v.paused)v.play().catch(err=>{if(err.name!=='AbortError'){s.run=false;paintControl(v)}});
+    }
+    if(study && (isOpen()||document.hidden||!sceneVisible)) study.pause();
+  }
+  function progress(){
+    if(!hero)return;
+    const cuts=breaks();
+    stage.classList.toggle('facet',hero.currentTime>=cuts[1]-.2 && hero.currentTime<cuts[2]);
+    $$('.progress button').forEach((b,i)=>{
+      const u=Math.min(1,Math.max(0,(hero.currentTime-cuts[i])/(cuts[i+1]-cuts[i])));
+      $('i',b).style.transform='scaleX('+u+')';
+      b.setAttribute('aria-current',String(hero.currentTime>=cuts[i] && hero.currentTime<cuts[i+1]));
+    });
+  }
+  const observer=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(clips.has(e.target))clips.get(e.target).visible=e.isIntersecting;
+      else if(e.target===study){
+        sceneVisible=e.isIntersecting;
+        if(sceneVisible&&!minimize()){source(study);scrollUpdate()}
+      }else if(e.isIntersecting){e.target.classList.remove('pending');observer.unobserve(e.target)}
+    });playback();
+  },{threshold:.02});
+  $$('video[data-src]').forEach(v=>{
+    const toggle=$('[data-video="'+v.id+'"]');
+    const state={visible:false,run:!minimize(),toggle};clips.set(v,state);
+    toggle.onclick=()=>{state.run=v.paused;playback()};
+    v.onplay=v.onpause=()=>paintControl(v);
+    v.onplaying=()=>{v.classList.add('ready');paintControl(v)};
+    v.onerror=()=>{
+      v.classList.remove('ready');state.run=false;toggle.hidden=true;
+      if(v===hero)$('.progress').hidden=true;
+      if(v.id==='cut')$('.spin-control').hidden=true;
+    };
+    observer.observe(v);
+  });
+  $$('.reveal').forEach(e=>{if(!minimize())e.classList.add('pending');observer.observe(e)});
+  if(hero){
+    hero.ontimeupdate=hero.onseeked=progress;
+    function choose(i){const state=clips.get(hero);source(hero);state.run=true;seekVideo(hero,breaks()[i]);playback()}
+    $$('[data-seek]').forEach(btn=>btn.onclick=()=>choose(+btn.dataset.seek));
+    swipe(stage,dir=>{const i=breaks().filter(x=>x<=hero.currentTime).length-1;choose((i+dir+3)%3)});
+    for(const m of [mobile,tall])m.addEventListener('change',()=>{if(hero.hasAttribute('src')){source(hero);playback()}});
+  }
+  const move=$('#motion');
+  if(move)mobile.addEventListener('change',()=>{if(move.hasAttribute('src')){source(move);playback()}});
+  if(slider){
+    const gem=$('#cut');
+    slider.oninput=()=>{clips.get(gem).run=false;gem.pause();source(gem);seekVideo(gem,+slider.value/24)};
+    gem.ontimeupdate=()=>{if(!gem.paused)slider.value=Math.round(gem.currentTime*24)};
+    let initial=null;
+    gem.onpointerdown=e=>{initial=[e.clientX,+slider.value];gem.setPointerCapture(e.pointerId)};
+    gem.onpointermove=e=>{if(initial){slider.value=(initial[1]+Math.round((e.clientX-initial[0])/gem.clientWidth*192)+192)%192;slider.oninput()}};
+    gem.onpointerup=gem.onpointercancel=()=>initial=null;
+  }
+  function frame(t){
+    scrub.value=Math.round(t*24);
+    $('#story-time').textContent=String(Math.floor(t)).padStart(2,'0')+' / 12';
+    $('#chapter').textContent=['A single stone.','Set in a row.','The four prongs.','Two finishes.'][Math.min(3,Math.floor(t/3))];
+  }
+  function scrollUpdate(){
+    head.classList.toggle('stuck',scrollY>40);
+    if(!seq||manual||!sceneVisible||minimize())return;
+    const area=seq.getBoundingClientRect(), pin=$('.sequence-pin');
+    const u=Math.min(1,Math.max(0,(head.offsetHeight-area.top)/Math.max(1,area.height-pin.offsetHeight)));
+    lastWanted=u*11.95;
+    if(study.readyState && !study.seeking && Math.abs(study.currentTime-lastWanted)>.035) study.currentTime=lastWanted;
+  }
+  if(study){
+    const start=$('#story-play');
+    observer.observe(study);
+    study.onloadedmetadata=()=>{if(!manual)study.currentTime=lastWanted};
+    study.onseeked=()=>{if(!manual&&!minimize()&&Math.abs(lastWanted-study.currentTime)>.08)study.currentTime=lastWanted};
+    study.ontimeupdate=()=>frame(study.currentTime);
+    study.onplay=study.onpause=()=>{start.innerHTML=icon(study.paused?'play':'pause');start.setAttribute('aria-label',(study.paused?'Play':'Pause')+' setting study')};
+    study.onerror=()=>{$('.seq-rail').hidden=true;seq.classList.add('still')};
+    start.onclick=()=>{manual=true;source(study);if(study.paused){if(study.currentTime>=11.8)study.currentTime=0;study.play().catch(()=>{})}else study.pause()};
+    scrub.oninput=()=>{manual=true;source(study);study.pause();seekVideo(study,+scrub.value/24)};
+    if(minimize())seq.classList.add('still');
+  }
+  let raf=0;
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;scrollUpdate()})},{passive:true});
+  scrollUpdate();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)$('video',film).pause();playback()});
+  reduced.addEventListener('change',()=>{clips.forEach(s=>s.run=!minimize());seq?.classList.toggle('still',minimize());playback()});
+
+  const grid=$('#grid');
+  function renderGrid(cat='all'){
+    if(!grid)return;
+    if(!Object.hasOwn(categories,cat))cat='all';
+    let n=0;
+    $$('.card',grid).forEach(card=>{
+      const match=cat==='all'||cat===card.dataset.cat;
+      if(match)n++;
+      card.hidden=!match||(grid.dataset.front==='1' && n>6);
+    });
+    $('#count').textContent=n+' styles';
+    $('#more').hidden=grid.dataset.front!=='1'||n<=6;
+    $$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===cat)));
+  }
+  const previewModel = p => 'assets/on-model/thumbs/'+p.id+'.webp';
+  const modelQuery = () => new URLSearchParams(location.search).get('view')==='model';
+  let showModels = !!grid && modelQuery();
+  function gridMode(models){
+    if(!grid)return;
+    showModels=models;
+    grid.classList.toggle('model-view',models);
+    $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.mode==='model')===models)));
+    $$('[data-hover]',grid).forEach(a=>{
+      const p=byId.get(a.dataset.hover), img=$('[data-still]',a);
+      const path=models?previewModel(p):img.dataset.still;
+      if(img.getAttribute('src')!==path)img.src=path;
+      img.alt=models?p.name+' on model, AI styling reference':p.name+', '+p.spec;
+      $$('.card a[href^="style-"]',a.parentNode).forEach(link=>{
+        link.href='style-'+p.id+'.html'+(models?'?view=model':'');
+      });
+      a.setAttribute('aria-label','View '+p.name+(models?' on model':''));
+    });
+    $('#more').href='collections.html'+(models?'?view=model':'');
+  }
+  $$('[data-mode]').forEach(btn=>btn.onclick=()=>{
+    gridMode(btn.dataset.mode==='model');
+    const u=new URL(location.href);
+    if(showModels)u.searchParams.set('view','model');else u.searchParams.delete('view');
+    if(location.protocol!=='file:')history.replaceState(null,'',u.href);
+  });
+  function allPhotos(p,finish){
+    const gold=finish==='Gold';
+    const hero=p.id==='tennis-chain-4';
+    const shown=hero?finish:p.modelFinish;
+    const model=[hero && gold?'assets/editorial/night.webp':p.model,'On model · '+shown+' · AI styling','model'];
+    if(hero){
+      const n=Number(gold);
+      return [
+        ['assets/tennis/dark-'+(2+n)+'.webp','3D view · '+colors[finish]+' finish'],
+        model,
+        ['assets/tennis/white-'+n+'.webp','3D view · Full length'],
+        [photo(p),'Catalog photograph'],
+        ['assets/tennis/macro.webp','3D view · Four prongs']
+      ];
+    }
+    // Keep the correct catalog image first even as the model is inserted into the strip.
+    const shots=p.id==='tennis-classic'?[[photo(p),'Catalog · Finish comparison']]:
+      p.photos.map((_,i)=>[photo(p,i),'Catalog photograph '+(i+1)]);
+    const index=finishes[p.id]?.[finish]||0;
+    const [first]=shots.splice(index,1);
+    if(p.id==='lionhead-xl')shots.push(['assets/editorial/lion.webp','On model · Detail · AI styling','detail']);
+    return [first,model,...shots];
+  }
+  $$('[data-hover]').forEach(a=>a.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse'||$('.alt',a)||minimize()||a.closest('.model-view'))return;
+    const p=byId.get(a.dataset.hover), image=new Image();
+    image.className='alt';image.alt='';
+    image.onload=()=>image.classList.add('show');
+    image.src=previewModel(p);
+    a.insertBefore(image,$('span',a));
+  }));
+
+  const films={
+    film:['Built to Shine.','films/campaign.mp4','editorial/graphite.webp','tennis-chain-4'],
+    vertical:['Built to Shine.','films/social.mp4','editorial/portrait.webp','tennis-chain-4'],
+    archive:['Light & Form','video/light-and-form.mp4','video/lionhead-poster.webp','lionhead-xl']
+  };
+
   let screen='',backTo='',searchTerm='',returnFocus=null;
   function openView(name,markup) {
     menu(false);
@@ -283,7 +304,7 @@
     const heading=$('#panel-title');
     heading.tabIndex=-1;
     heading.focus({preventScroll:true});
-    spin();playback();
+    playback();
   }
   function closeAll(){
     if(panel.open)panel.close();
@@ -293,48 +314,45 @@
     if(screen==='product' && backTo) openDrawer(backTo); else closeAll();
   }
   function resume(){
-    if(!isOpen()){spin();playback()}
+    if(!isOpen()){playback()}
   }
   panel.onclose=()=>{
     screen='';backTo='';
-    if(location.hash.startsWith('#style-'))history.replaceState(null,'',location.pathname+location.search);
+    if(location.hash.startsWith('#style-')||location.hash==='#inquiry')history.replaceState(null,'',location.pathname+location.search);
     if(returnFocus?.isConnected && !film.open) returnFocus.focus({preventScroll:true});
     resume();
   };
   panel.oncancel=e=>{
     if(backTo && screen==='product'){e.preventDefault();closeOrBack()}
   };
-  film.onclose=()=>{$('video',film).pause();resume()};
+  film.onclose=()=>{if(location.hash==='#film')history.replaceState(null,'',location.pathname+location.search);const player=$("video",film);player.pause();player.removeAttribute("src");player.load();resume()};
   [film,panel].forEach(dialog=>dialog.addEventListener('click',e=>{
     if(e.target!==dialog) return;
     const rect=dialog.getBoundingClientRect();
     if(e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom) closeAll();
   }));
-  function playFilm(){
-    menu(false);
-    if(panel.open)panel.close();
-    film.showModal();
-    spin();playback();
-    const player=$('video',film);
-    player.currentTime=0;
-    player.play().catch(()=>{ /* The native play control remains available. */ });
+  function playFilm(name) {
+    const [title,src,poster,id]=films[name], v=$('video',film);
+    menu(false);if(panel.open)panel.close();
+    film.classList.toggle('vertical',name==='vertical');
+    $('h2',film).textContent=title;
+    const link=$('a',film);link.href='style-'+id+'.html';link.textContent=byId.get(id).name;
+    v.poster='assets/'+poster;v.src='assets/'+src;v.muted=false;
+    film.showModal();playback();v.play().catch(()=>{});
   }
   function result(p){
     return `<div class="result"><button class="side" data-piece="${p.id}"><img src="${thumb(p)}" alt=""><span><strong>${p.name}</strong><small>${p.spec}</small></span></button>${saveBtn(p)}</div>`;
   }
   function openDrawer(name){
-    if(name==='film') return playFilm();
-    if(name==='quote') return quote();
+    if(Object.hasOwn(films,name))return playFilm(name);
+    if(name==='quote')return quote();
     backTo='';
-    let title, body;
+    let title,body;
     if(name==='menu'){
-      title='Dinghe <em>Jewelry</em>';
-      body=`<nav><a href="#collections" data-jump="all">All collections</a>
-        ${Object.entries(categories).map(([id,label])=>`<a href="#collections" data-jump="${id}">${label}</a>`).join('')}
-        <a href="#craft">Craftsmanship</a><a href="#trade">Wholesale</a>
-        <button data-open="saved">Saved styles (${saved.size})</button>
-        <button data-open="film">Watch film</button></nav>
-        <a class="under" href="assets/Dinghe-Wholesale.pdf" download>Download catalog ${icon('download')}</a><button class="btn dark" data-open="quote">Request a quote</button>`;
+      title='Dinghe';
+      body=`<nav><a href="index.html">Home</a><a href="collections.html">Collections</a><a href="lookbook.html">Lookbook</a><a href="our-story.html">Our Story</a><a href="wholesale.html">Wholesale &amp; Customization</a><a href="contact.html">Contact</a><button data-open="saved">Saved styles (${saved.size})</button><button data-open="film">Watch the film</button></nav>
+       <a class="under" href="assets/Dinghe-Wholesale.pdf" download>Download catalog ${icon('download')}</a><button class="btn dark" data-open="quote">Request a quote</button>`;
+
     } else if(name==='search'){
       title='Search <em>styles</em>';
       body=`<div class="search-form">${icon('search')}<input type="search" aria-label="Search the catalog" placeholder="Search by style, size or finish"></div>
@@ -344,7 +362,7 @@
       body=saved.size?`<p>Choose a style to specify the finish, size and quantity for your quote.</p>${[...saved].map(id=>result(byId.get(id))).join('')}
         <button class="btn dark" data-open="quote">Review inquiry (${items.length})</button>`:
         `<div class="empty"><p>Save styles with the bookmark icon as you browse. Your selection stays in this browser.</p></div>`;
-      body+=' <a href="#collections" class="btn outline">Browse styles</a>';
+      body+=' <a href="collections.html" class="btn outline">Browse styles</a>';
     } else return;
     openView(name,`<div class="drawer"><h2 id="panel-title">${title}</h2>${body}</div>`);
     if(name==='search'){
@@ -371,99 +389,121 @@
      <button type="button" class="ic" data-step="1" aria-label="Increase quantity">${icon('plus')}</button></div>`;
   }
   function quantity(n) {return Math.min(999999,Math.max(1,Math.round(Number(n))||1))}
-  function product(id){
-    const p=byId.get(id);
-    if(!p) return;
-    backTo=['saved','search'].includes(screen)?screen:'';
-    const initial=['bubble-king-22','diamond-cut-12','dragon','jet-set'].includes(p.id)?'Gold':p.colors[0];
-    openView('product',`<div class="piece">
-      <div class="gallery">
-        <button type="button" class="zoom" aria-label="Zoom product photo" aria-pressed="false">
-          <img alt="${p.name} — view 1" src="${photo(p)}"><span class="round">${icon('expand')}</span>
-        </button>
-        <div class="gallery-strip">${p.photos.map((_,i)=>`<button data-image="${i}" aria-label="Photo ${i+1}" aria-pressed="${i===0}"><img src="${photo(p,i)}" alt=""></button>`).join('')}</div>
-      </div>
-      <div class="detail"><p class="kicker">${categories[p.cat]}</p><h2 id="panel-title">${p.name}</h2>
-        <span class="spec">${p.spec} &nbsp;·&nbsp; ${p.stone}</span><p>${p.desc}</p>
-        <form id="configure">
-        <div class="options">
-          <fieldset><legend>Finish</legend><div class="choices">
-            ${p.colors.map(c=>`<label><input type="radio" name="finish" value="${c}" ${initial===c?'checked':''}><span><i class="swatch ${c}"></i>${colors[c]}</span></label>`).join('')}
-          </div></fieldset>
-          <div class="form-row"><label>${p.sizes[0]==='Pendant only'?'Configuration':'Length'}<select class="select" name="size">${p.sizes.map(s=>`<option>${s}</option>`).join('')}</select></label>
-          <div><div style="font-size:.875rem;margin-bottom:7px">Quantity (pcs)</div>${qtyControl(1)}</div></div>
-        </div>
-        <div class="detail-foot"><button class="btn dark" type="submit">Add to inquiry</button>${saveBtn(p)}</div>
-        </form><button class="under" data-share>${icon('copy')} Copy style link</button><div class="panel-note" role="status"></div>
-      </div></div>`);
-    const zoom=$('.zoom'),full=$('.zoom img');
-    let view=0;
-    function showImage(i){
-      view=(i+3)%3;
-      zoom.setAttribute('aria-pressed','false');
-      full.src=photo(p,view);full.alt=`${p.name} — view ${view+1}`;
-      $$('[data-image]').forEach((el,j)=>el.setAttribute('aria-pressed',String(view===j)));
+
+  function product(id,page=false){
+    const p=byId.get(id); if(!p)return;
+    const preset=new URLSearchParams(location.search).get('finish');
+    const startOnModel=page?modelQuery():showModels && !panel.open;
+    const first=page && p.colors.includes(preset)?preset:startOnModel?p.modelFinish:['bubble-king-22','diamond-cut-12','dragon','jet-set'].includes(p.id)?'Gold':p.colors[0];
+    const tag=page?'h1':'h2',suggested=!page?'<a class="under" data-full>Full details</a>':'';
+    const markup=`<div class="gallery">
+      <button type="button" class="zoom" aria-label="Zoom product image" aria-pressed="false"><img src="${allPhotos(p,first)[0][0]}" alt="${p.name}"><span class="round">${icon('expand')}</span></button>
+      <button class="view-model" type="button" aria-pressed="false">On model</button><span class="gallery-label" aria-live="polite"></span><div class="gallery-strip" role="group" aria-label="Product views"></div></div>
+      <div class="detail"><p class="kicker">${categories[p.cat]}</p><${tag} ${page?'':'id="panel-title"'}>${p.name}</${tag}>
+      <span class="spec">${p.spec} &nbsp;·&nbsp; ${p.stone}</span><p>${p.desc}</p>
+      <form class="configure" ${page?'id="configure"':''}>
+       <div class="options"><fieldset><legend>Plated finish</legend><div class="choices">
+        ${p.colors.map(c=>`<label><input type="radio" name="finish" value="${c}" ${first===c?'checked':''}><span><i class="swatch ${c}"></i>${colors[c]}</span></label>`).join('')}
+       </div></fieldset>
+       <div class="form-row"><label>${p.sizes[0]==='Pendant only'?'Configuration':'Length'}<select class="select" name="size">${p.sizes.map(s=>`<option>${s}</option>`).join('')}</select></label>
+       <div><div style="font-size:.875rem;margin-bottom:7px">Quantity (pcs)</div>${qtyControl(1)}</div></div></div>
+       <div class="detail-foot"><button class="btn dark" type="submit">Add to inquiry</button>${saveBtn(p)}</div>
+      </form><div class="detail-actions"><button class="under" data-share>${icon('copy')} Copy style link</button>${suggested}</div>
+      <div class="panel-note" role="status"></div></div>`;
+    if(page)$('#product').innerHTML=markup;
+    else{
+      backTo=['saved','search'].includes(screen)?screen:'';
+      openView('product','<div class="piece">'+markup+'</div>');
     }
-    $$('[data-image]').forEach(el=>el.onclick=()=>showImage(+el.dataset.image));
+    const scope=page?$('#product'):$('.piece',content), find=s=>$(s,scope);
+    const zoom=find('.zoom'),full=find('.zoom img'),note=find('.panel-note'),form=find('.configure');
+    let view=0,gallery=[],finish=first;
+    const switcher=find('.view-model');
+    const url=()=>new URL('style-'+p.id+'.html?finish='+encodeURIComponent(finish)+(gallery[view]?.[2]==='model'?'&view=model':''),location.href).href;
+    function showImage(i,initial=false){
+      view=(i+gallery.length)%gallery.length;
+      zoom.setAttribute('aria-pressed','false');
+      const [src,caption,kind]=gallery[view];
+      const isModel=kind==='model';
+      switcher.textContent=isModel?'Product':'On model';
+      switcher.setAttribute('aria-pressed',String(isModel));
+      switcher.setAttribute('aria-label',isModel?'Show product photo':'Show on model');
+      find('.gallery').classList.toggle('is-model',isModel);
+      if(find('[data-full]'))find('[data-full]').href=url();
+      if(!initial && page && location.protocol!=='file:')history.replaceState(null,'',url());
+      full.src=src; full.alt=p.name+' — '+caption;find('.gallery-label').textContent=caption;
+      $$('[data-image]',scope).forEach((el,j)=>el.setAttribute('aria-pressed',String(view===j)));
+    }
+    function chooseFinish(c,initial=false){
+      finish=c;gallery=allPhotos(p,c);
+      find('.gallery-strip').innerHTML=gallery.map(([src,caption],i)=>`<button data-image="${i}" aria-label="View ${caption}"><img src="${src}" alt=""></button>`).join('');
+      $$('[data-image]',scope).forEach(el=>el.onclick=()=>showImage(+el.dataset.image));
+      showImage(initial && startOnModel ? 1 : 0,initial);
+    }
+    switcher.onclick=()=>showImage(view===1?0:1);
+    chooseFinish(first,true);
+    $$('input[name=finish]',scope).forEach(input=>input.onchange=()=>chooseFinish(input.value));
     swipe(zoom,dir=>showImage(view+dir));
-    $$('#configure [name=finish]').forEach(input=>input.onchange=()=>{
-      const target=finishes[p.id]?.[input.value];
-      if (target!=null) showImage(target);
-    });
+    zoom.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();showImage(view+(e.key==='ArrowLeft'?-1:1))}};
     function origin(e){
       const b=zoom.getBoundingClientRect();
       zoom.style.setProperty('--origin',e.clientX||e.clientY?`${100*(e.clientX-b.left)/b.width}% ${100*(e.clientY-b.top)/b.height}%`:'50% 50%');
     }
     zoom.onclick=e=>{origin(e);zoom.setAttribute('aria-pressed',String(zoom.getAttribute('aria-pressed')!=='true'))};
     zoom.onpointermove=e=>{if(e.pointerType==='mouse' && zoom.getAttribute('aria-pressed')==='true')origin(e)};
-    $('[data-share]').onclick=()=>copy(location.href.split('#')[0]+'#style-'+p.id,'Style link copied.');
-    $('#configure').onsubmit=e=>{
+    find('[data-share]').onclick=()=>copy(url(),'Style link copied.',note);
+    form.onsubmit=e=>{
       e.preventDefault();
-      const form=new FormData(e.target);
-      const size=form.get('size'),color=form.get('finish'),qty=quantity(form.get('quantity'));
-      const existing=items.find(i=>i.id===p.id && i.color===color && i.size===size);
+      const data=new FormData(form),size=data.get('size'),color=data.get('finish'),qty=quantity(data.get('quantity'));
+      const existing=items.find(i=>i.id===p.id&&i.color===color&&i.size===size);
       if(existing){
-        if(existing.qty+qty>999999){$('.panel-note').textContent='Please use the notes field for orders above 999,999 pieces.';return}
+        if(existing.qty+qty>999999){note.textContent='Please use project details for quantities over 999,999.';return}
         existing.qty+=qty;
-      } else items.push({id,color,size,qty});
+      }else items.push({id,color,size,qty});
       sync();quote(p.name+' added to your inquiry.');
     };
+    sync();
+  }
+  async function copy(value,message,note){
+    const done=()=>{if(note){note.textContent=message;note.scrollIntoView({block:'nearest'})}else announce(message)};
+    try{await navigator.clipboard.writeText(value);done();return}catch{}
+    const el=document.createElement('textarea');el.className='entry';el.readOnly=true;el.value=value;
+    const holder=note||$('#notice');holder.replaceChildren(el);el.focus();el.select();
+    try{if(document.execCommand('copy')){el.remove();done();return}}catch{}
+    if(note){note.prepend('Select and copy the text below.');note.scrollIntoView({block:'nearest'})}
+    else{el.remove();window.prompt('Select and copy',value)}
   }
 
-  /* Only style selections persist. Buyer text stays in memory until the page is closed. */
+  function pieceCount(n){return n.toLocaleString('en-US')+(n===1?' pc':' pcs')}
   function requestText(){
-    const lines=items.map((row,i)=>`${i+1}. ${byId.get(row.id).name} / ${colors[row.color]} / ${row.size} / ${row.qty} pcs`);
+    const lines=items.map((row,i)=>`${i+1}. ${byId.get(row.id).name} / ${colors[row.color]} / ${row.size} / ${pieceCount(row.qty)}`);
     return ['Hello Dinghe,','','Request: '+draft.type,
+     draft.buyerName.trim()?'Contact: '+draft.buyerName.trim():null,
+     draft.email.trim()?'Email: '+draft.email.trim():null,
      draft.company.trim()?'Company: '+draft.company.trim():null,
      draft.country.trim()?'Ship to: '+draft.country.trim():null,'',...lines,
-     items.length?'Total: '+sum()+' pcs':null,'',draft.notes.trim()||null,
+     items.length?'Total: '+pieceCount(sum()):null,'',draft.notes.trim()||null,
      'Please confirm minimum quantities, unit pricing, sample availability and lead time.','','Thank you.'].filter(x=>x!==null).join('\r\n');
   }
   function sum(){return items.reduce((n,item)=>n+item.qty,0)}
-  async function copy(text,message){
-    const note=$('.panel-note');
-    try {await navigator.clipboard.writeText(text); note.textContent=message}
-    catch{
-      note.textContent='Select and copy the text below.';
-      const box=document.createElement('textarea');box.className='entry';box.readOnly=true;box.value=text;
-      note.append(box);box.focus();box.select();
-      try { if(document.execCommand('copy'))note.textContent=message }catch{}
-    }
-  }
   function prepareDownload(event){
     const q=value=>'"'+String(value).replace(/^[\s]*[=+@-]/,m=>"'"+m).replaceAll('"','""')+'"';
-    const rows=[['Dinghe Jewelry','Request',draft.type],['Contact',email],['Company',draft.company],['Destination',draft.country],
+    const rows=[['Dinghe Jewelry','Request',draft.type],['WeChat',wechat],['Contact',draft.buyerName],['Email',draft.email],['Company',draft.company],['Destination',draft.country],
       ['Style','Finish','Length or configuration','Quantity (pcs)','Stone','Reference'],
       ...items.map(i=>[byId.get(i.id).name,colors[i.color],i.size,i.qty,byId.get(i.id).stone,i.id]),
       ['Total','','',sum()],['Notes',draft.notes]];
     const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
-    event.currentTarget.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+    const file=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const link=event.currentTarget;
+    const href=URL.createObjectURL(file);
+    link.href=href;
+    setTimeout(()=>URL.revokeObjectURL(href),60000);
   }
   function syncQty(input) {
     const i=input.dataset.index;
     if(i!=='' && items[i]){
       items[i].qty=quantity(input.value);sync();
-      $('#total').textContent=sum().toLocaleString('en-US')+' pcs';
+      $('#total').textContent=pieceCount(sum());
     }
   }
   function quote(message=''){
@@ -477,46 +517,55 @@
     openView('quote',`<div class="drawer">
       <p class="kicker">Trade desk</p>
       <h2 id="panel-title">Your <em>inquiry</em></h2>
-      <p role="status">${message || (items.length?'Review your selections and prepare an email to our team.':'Select pieces from the catalog or describe your project below.')}</p>
+      <p role="status">${message || (items.length?'Review your selections and copy your request for WeChat.':'Describe your project or choose styles from the catalog.')}</p>
       <div class="quote-list">${rows}</div>
-      <div class="quote-total"><a class="under" href="#collections">${items.length?'Add more styles':'Choose styles'}</a>
-        <span id="total">${items.length?sum().toLocaleString('en-US')+' pcs':''}</span></div>
+      <div class="quote-total"><a class="under" href="collections.html">${items.length?'Add more styles':'Choose styles'}</a>
+        <span id="total">${items.length?pieceCount(sum()):''}</span></div>
       <form class="buyer">
         <label>Inquiry type<select name="type" class="select"><option>Wholesale pricing</option><option>Sample request</option><option>Custom development</option></select></label>
         <div class="form-row"><label>Company<input name="company" class="entry" maxlength="100" autocomplete="organization"></label><label>Destination<input name="country" placeholder="Country / ZIP" class="entry" maxlength="100"></label></div>
-        <label>Project details<textarea name="notes" class="entry" placeholder="Target quantities, timing, logo or packaging needs…" maxlength="2000" ${items.length?'':'required'}></textarea></label>
-        <button class="btn dark" type="submit">Open email draft</button>
-        <p class="hint">Send the draft in your mail app to <a class="email" href="mailto:${email}">${email}</a>. You can also copy or download the inquiry to send it yourself.</p>
+        <details class="buyer-contact"><summary>Contact details <span>(optional)</span></summary>
+          <label>Your name<input class="entry" name="buyerName" maxlength="100" autocomplete="name"></label>
+          <label>Email<input type="email" class="entry" name="email" maxlength="180" autocomplete="email" inputmode="email"></label>
+        </details>
+        <label>Project details<textarea name="notes" class="entry" placeholder="Styles, quantities, target date, custom design or packaging…" maxlength="2000" ${items.length?'':'required'}></textarea></label>
+        <section class="wechat-box"><button class="copy-id" type="button" data-wechat aria-label="Copy WeChat ID ${wechat}">${icon('chat')} WeChat <b>${wechat}</b> ${icon('copy')}</button>
+        <p class="hint">Add this ID in WeChat first. Then copy the inquiry and send it in your chat.</p></section>
+        <button class="btn dark" type="submit">Copy inquiry for WeChat</button>
       </form>
-      <div class="quote-tools"><button class="under" data-copy>${icon('copy')} Copy inquiry</button><a class="under" href="data:text/csv;charset=utf-8," download="Dinghe-inquiry.csv" data-csv>${icon('download')} Download CSV</a></div>
-      <div class="panel-note" role="status"></div>
-    </div>`);
-    const form=$('.buyer');
+      <div class="quote-tools"><a class="under" href="data:text/csv;charset=utf-8," download="Dinghe-inquiry.csv" data-csv>${icon('download')} Download CSV</a>
+       ${navigator.share?'<button class="under" data-native>Share inquiry</button>':''}</div>
+      <div class="panel-note" role="status"></div></div>`);
+    const form=$('.buyer'),note=$('.panel-note',content);
     for(const key of Object.keys(draft)){
-      const field=form.elements.namedItem(key);
-      field.value=draft[key];
-      field.oninput=()=>{draft[key]=field.value;field.setCustomValidity('')};
+      const field=form.elements.namedItem(key);field.value=draft[key];
+      field.oninput=()=>{draft[key]=field.value;field.setCustomValidity('');rememberDraft()};
     }
-    $('[data-copy]').onclick=()=>copy(requestText(),'Inquiry copied. Paste it into an email to '+email+'.');
+    const contactFields=$('details.buyer-contact',form);
+    contactFields.open=!!(draft.buyerName||draft.email);
+    form.elements.email.addEventListener('invalid',()=>{contactFields.open=true});
     $('[data-csv]').onclick=prepareDownload;
+    function check(){
+      if(!items.length&&!draft.notes.trim())form.elements.notes.setCustomValidity('Choose a style or tell us about your project.');
+      return form.reportValidity();
+    }
     form.onsubmit=e=>{
       e.preventDefault();
-      if(!items.length && !draft.notes.trim()){
-        form.elements.notes.setCustomValidity('Choose a style or tell us about your project.');
-        form.reportValidity();return;
-      }
-      const url='mailto:'+email+'?subject='+encodeURIComponent('Dinghe | '+draft.type)+'&body='+encodeURIComponent(requestText());
-      const note=$('.panel-note');
-      if(url.length>1900){
-        copy(requestText(),'This inquiry is too long for an email link. The full text has been copied. Paste it into an email to '+email+'.');
-        note.scrollIntoView({block:'center'});return;
-      }
-      note.textContent='If your mail app didn’t open, copy this inquiry and email it to '+email+'.';
-      location.href=url;
+      if(check())copy(requestText(),'Copied. Paste into your WeChat conversation with '+wechat+' and tap Send.',note);
+    };
+    if($('[data-native]'))$('[data-native]').onclick=async()=>{
+      if(!check())return;
+      try{await navigator.share({text:requestText(),title:'Dinghe wholesale inquiry'})}
+      catch(err){if(err.name!=='AbortError')copy(requestText(),'Copied. Paste the request into WeChat.',note)}
     };
   }
+  function rememberDraft(){try{sessionStorage.setItem('dinghe.draft',JSON.stringify(draft))}catch{}}
+  try{
+    const previous=JSON.parse(sessionStorage.getItem('dinghe.draft')||'{}');
+    for(const k in draft)if(typeof previous[k]==='string')draft[k]=previous[k].slice(0,2000);
+  }catch{}
   content.addEventListener('input',e=>{
-    if(e.target.matches('.qty input') && e.target.validity.valid) syncQty(e.target);
+    if(e.target.matches('.qty input')&&e.target.validity.valid)syncQty(e.target);
   });
   content.addEventListener('change',e=>{
     if(e.target.matches('.qty input')){e.target.value=quantity(e.target.value);syncQty(e.target)}
@@ -526,31 +575,37 @@
     if(!e.target.closest('#categories,.nav-toggle'))menu(false);
     if(!el)return;
     const d=el.dataset;
-    if('rotate' in d)change(current+Number(d.rotate),true);
-    else if('slide' in d)change(+d.slide,true);
-    else if('filter' in d)renderGrid(d.filter);
-    else if('jump' in d){menu(false);closeAll();renderGrid(d.jump)}
-    else if('open' in d)openDrawer(d.open);
-    else if('piece' in d)product(d.piece);
+    if('filter' in d){
+      renderGrid(d.filter);
+      if(grid.dataset.front==='0')history.replaceState(null,'',location.pathname+location.search+(d.filter==='all'?'':'#'+d.filter));
+    }else if('open' in d){
+      if(d.kind){draft.type=d.kind;rememberDraft()}
+      openDrawer(d.open);
+    }else if('piece' in d)product(d.piece);
     else if('close' in d){if(film.open)film.close();else closeOrBack()}
+    else if('company' in d)copy(DINGHE.company,'Company name copied. Paste it in the 1688 search bar.');
+    else if('wechat' in d)copy(wechat,'WeChat ID copied. Search for '+wechat+' in WeChat.',panel.open?$('.panel-note',content):null);
     else if('save' in d){
       const adding=!saved.has(d.save);
       if(adding)saved.add(d.save);else saved.delete(d.save);
       sync();
       if(screen==='saved')openDrawer('saved');
       else if(!panel.open)announce(adding?'Style saved':'Style removed from saved');
-      else if(screen==='product')$('.panel-note').textContent=adding?'Style saved.':'Removed from saved styles.';
-    }
-    else if('step' in d){
+      else if(screen==='product')$('.panel-note',content).textContent=adding?'Style saved.':'Removed from saved styles.';
+    }else if('step' in d){
       const field=$('input',el.closest('.qty'));field.value=quantity(+field.value+Number(d.step));syncQty(field);
-    } else if('delete' in d){
-      const pos=+d.delete, y=panel.scrollTop;items.splice(pos,1);sync();quote();panel.scrollTop=y;
-    } else if('reset' in d){searchTerm='';openDrawer('search')}
-    else if(el.matches('a[href^="#"]') && panel.open)closeAll();
+    }else if('delete' in d){
+      const pos=+d.delete,y=panel.scrollTop;items.splice(pos,1);sync();quote();panel.scrollTop=y;
+    }else if('reset' in d){searchTerm='';openDrawer('search')}
+    else if(el.matches('a[href^="#"]')&&panel.open)closeAll();
   });
   function deepLink(){
-    const id=location.hash.slice(7);
-    if(location.hash.startsWith('#style-') && byId.has(id))product(id);
+    const hash=location.hash.slice(1);
+    if(hash.startsWith('style-')&&byId.has(hash.slice(6)))product(hash.slice(6));
+    if(hash==='inquiry')quote();
+    if(hash==='film')playFilm('film');
+    if(grid&&grid.dataset.front==='0')renderGrid(hash);
   }
-  addEventListener('hashchange',deepLink);deepLink();
+  if($('#product'))product($('#product').dataset.id,true);
+  gridMode(showModels);renderGrid();sync();addEventListener('hashchange',deepLink);deepLink();
 })();

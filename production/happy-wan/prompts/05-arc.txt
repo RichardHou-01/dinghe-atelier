@@ -1,0 +1,11 @@
+整条银链弧线
+
+首帧用 stills/arc.png，生成 5 秒，横版 16:9，动作幅度低。只复制下方英文段落。
+
+One suspended silver-tone tennis necklace held still in a shallow natural U. Maintain the original curve and tension, identical evenly spaced round stones. A light travels from left to right, ending on a quiet black reflection. A very small camera slide creates real parallax across the visible prongs. No extra strands.
+
+One continuous five-second live-action style shot. Preserve the supplied product: a single line of equal 4 mm round clear cubic zirconia stones in small four-prong settings. Match the exact number, spacing, metal finish, scale and silhouette visible in the reference. Start and end with a brief settled pose. Restrained editorial contrast, realistic skin and metal, subtle highlights. No typography, added logos or camera cuts.
+
+如有负向提示框，单独填入以下内容。
+
+face drift, different person, extra jewelry, double chain, graduated stones, pavé Cuban links, pendant, changed metal color, melted prongs, broken links, necklace penetrating skin, exaggerated breathing, mouth movement, shaky camera, frame interpolation artifacts, fake lens flare, sparkles, overexposed stones, waxy skin, text, watermark

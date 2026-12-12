@@ -1,0 +1,11 @@
+爪镶微距
+
+首帧用 stills/facet.png，生成 5 秒，横版 16:9，动作幅度低。只复制下方英文段落。
+
+Extreme macro product study with a fixed camera and locked focus on the center round stone. The silver four-prong settings remain absolutely still and aligned. Move one long softbox slowly from upper left to right so highlights roll across the facets in succession. The background stays graphite black. Precise white caustics, subtle dispersion, no floating glitter.
+
+One continuous five-second live-action style shot. Preserve the supplied product: a single line of equal 4 mm round clear cubic zirconia stones in small four-prong settings. Match the exact number, spacing, metal finish, scale and silhouette visible in the reference. Start and end with a brief settled pose. Restrained editorial contrast, realistic skin and metal, subtle highlights. No typography, added logos or camera cuts.
+
+如有负向提示框，单独填入以下内容。
+
+face drift, different person, extra jewelry, double chain, graduated stones, pavé Cuban links, pendant, changed metal color, melted prongs, broken links, necklace penetrating skin, exaggerated breathing, mouth movement, shaky camera, frame interpolation artifacts, fake lens flare, sparkles, overexposed stones, waxy skin, text, watermark

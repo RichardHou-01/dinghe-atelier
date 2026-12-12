@@ -1,0 +1,11 @@
+模特 B 银链，混凝土侧光
+
+首帧用 references/concrete.png，生成 5 秒，横版 16:9，动作幅度低。只复制下方英文段落。
+
+Preserve exactly the same adult face, hair, tailored collar, the concrete wall and diagonal shadow in the provided image. Medium close-up at eye level, 85 mm lens. The subject shifts his eyes just a little toward the light, blinks once naturally, then holds. One quiet breath. A narrow cool reflection crosses the necklace as the subject settles. Preserve the negative space to the left. Locked focus on the metal at the base of the neck.
+
+One continuous five-second live-action style shot. Preserve the supplied product: a single line of equal 4 mm round clear cubic zirconia stones in small four-prong settings. Match the exact number, spacing, metal finish, scale and silhouette visible in the reference. Start and end with a brief settled pose. Restrained editorial contrast, realistic skin and metal, subtle highlights. No typography, added logos or camera cuts.
+
+如有负向提示框，单独填入以下内容。
+
+face drift, different person, extra jewelry, double chain, graduated stones, pavé Cuban links, pendant, changed metal color, melted prongs, broken links, necklace penetrating skin, exaggerated breathing, mouth movement, shaky camera, frame interpolation artifacts, fake lens flare, sparkles, overexposed stones, waxy skin, text, watermark

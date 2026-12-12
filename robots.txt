@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://richardhou-01.github.io/dinghe-atelier/sitemap.xml

@@ -1,0 +1,11 @@
+模特 A 银链，石墨背景
+
+首帧用 references/graphite.png，生成 5 秒，横版 16:9，动作幅度低。只复制下方英文段落。
+
+A locked shoulder-up editorial portrait, 85 mm lens. Keep the original adult model, braids, black jacket and graphite backdrop. A quiet inhale lifts the collar just a few millimeters, his chin slowly lifts two degrees and settles. One hard strip of silver light traces the right side of the jaw and catches three settings at the collar. Keep the left half of the frame open for typography. No head turn away from the camera.
+
+One continuous five-second live-action style shot. Preserve the supplied product: a single line of equal 4 mm round clear cubic zirconia stones in small four-prong settings. Match the exact number, spacing, metal finish, scale and silhouette visible in the reference. Start and end with a brief settled pose. Restrained editorial contrast, realistic skin and metal, subtle highlights. No typography, added logos or camera cuts.
+
+如有负向提示框，单独填入以下内容。
+
+face drift, different person, extra jewelry, double chain, graduated stones, pavé Cuban links, pendant, changed metal color, melted prongs, broken links, necklace penetrating skin, exaggerated breathing, mouth movement, shaky camera, frame interpolation artifacts, fake lens flare, sparkles, overexposed stones, waxy skin, text, watermark
