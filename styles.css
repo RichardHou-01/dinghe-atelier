@@ -176,7 +176,7 @@ textarea.entry{padding-top:12px;resize:vertical;min-height:96px}
 .quote-item img{width:88px}
 .quote-item .qty{margin-top:12px;max-width:170px;min-height:38px}
 .quote-item .qty :is(button,input){height:36px}
-.quote-item>.ic{width:37px;height:38px;margin-top:-7px}
+.quote-item>.ic{width:37px;height:38px;align-self:end;scroll-margin-top:82px}
 .quote-item>.ic svg{width:17px}
 .quote-total,.quote-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .quote-total{padding:18px 0;font-size:.9375rem}
@@ -635,6 +635,10 @@ footer{padding:clamp(60px,6vw,110px) var(--pad) 2rem;background:#0b0b0d;color:wh
 .buyer-contact summary::after{content:'+';font-size:1.1rem;margin-left:auto}
 .buyer-contact[open] summary::after{content:'−'}
 .buyer-contact label{margin:7px 0 15px}
+.inquiry-preview summary{font-size:1rem}
+.inquiry-preview textarea{display:block;resize:vertical;line-height:1.55;background:white;min-height:10rem;max-height:48vh;user-select:text;-webkit-user-select:text}
+.inquiry-preview .under{margin-top:.65rem;min-height:40px}
+.buyer .inquiry-preview .hint{margin:1rem 0 .65rem;font-size:.91rem}
 @media(max-width:700px) and (orientation:portrait){.clip video#motion{aspect-ratio:1/1;object-fit:cover}}
 
 /* On-model view and trade contact */

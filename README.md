@@ -6,7 +6,7 @@ Dinghe Jewelry is a wholesale showroom for tennis chains, bracelets, Cuban links
 
 ## Inquiries
 
-Choose a style, finish, length or pendant configuration, and quantity. Add it to the inquiry list. Matching selections merge. The buyer can copy an English request, share it on supported devices or download CSV. The buyer sends the request to **taoj99999** in WeChat. No message is transmitted automatically. Copied style links preserve finish, length or configuration, and the on-model view. The CSV includes links to the selected variants. Saved styles and selected items remain in the current browser. Form drafts use session storage.
+Choose a style, finish, length or pendant configuration, and quantity. Add it to the inquiry list. Matching selections merge. Use **Preview inquiry** to check the complete English message, then **Select all text** for manual copying if clipboard access is limited. The buyer can copy an English request, share it on supported devices or download CSV. The buyer sends the request to **taoj99999** in WeChat. No message is transmitted automatically. Copied style links preserve finish, length or configuration, and the on-model view. The CSV includes links to the selected variants. Saved styles and selected items remain in the current browser. Form drafts use session storage.
 
 ## Editing
 

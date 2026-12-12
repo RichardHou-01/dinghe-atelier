@@ -530,11 +530,19 @@
     link.href=href;
     setTimeout(()=>URL.revokeObjectURL(href),60000);
   }
+  function refreshPreview() {
+    const preview=$('#inquiry-text',content);
+    if(!preview)return;
+    const y=preview.scrollTop;
+    preview.value=requestText();
+    preview.scrollTop=y;
+    $('.panel-note',content).textContent='';
+  }
   function syncQty(input) {
     const i=input.dataset.index;
     if(i!=='' && items[i]){
       items[i].qty=quantity(input.value);sync();
-      $('#total').textContent=pieceCount(sum());
+      $('#total').textContent=pieceCount(sum());refreshPreview();
     }
   }
   function quote(message=''){
@@ -562,6 +570,12 @@
         <label>Project details<textarea name="notes" class="entry" placeholder="Styles, quantities, target date, custom design or packaging…" maxlength="2000" ${items.length?'':'required'}></textarea></label>
         <section class="wechat-box"><button class="copy-id" type="button" data-wechat aria-label="Copy WeChat ID ${wechat}">${icon('chat')} WeChat <b>${wechat}</b> ${icon('copy')}</button>
         <p class="hint">Add this ID in WeChat first. Then copy the inquiry and send it in your chat.</p></section>
+        <details class="buyer-contact inquiry-preview">
+          <summary>Preview inquiry</summary>
+          <textarea class="entry" aria-label="Inquiry text" id="inquiry-text" rows="8" spellcheck="false" readonly></textarea>
+          <button class="under" type="button" data-select-inquiry>Select all text</button>
+          <p class="hint">You can also copy this text manually and paste it into WeChat.</p>
+        </details>
         <button class="btn dark" type="submit">Copy inquiry for WeChat</button>
       </form>
       <div class="quote-tools"><a class="under" href="data:text/csv;charset=utf-8," download="Dinghe-inquiry.csv" data-csv>${icon('download')} Download CSV</a>
@@ -570,8 +584,15 @@
     const form=$('.buyer'),note=$('.panel-note',content);
     for(const key of Object.keys(draft)){
       const field=form.elements.namedItem(key);field.value=draft[key];
-      field.oninput=()=>{draft[key]=field.value;field.setCustomValidity('');rememberDraft()};
+      field.oninput=()=>{draft[key]=field.value;field.setCustomValidity('');rememberDraft();refreshPreview()};
     }
+    const preview=$('#inquiry-text',form);
+    refreshPreview();
+    $('[data-select-inquiry]',form).onclick=()=>{
+      preview.focus({preventScroll:true});
+      preview.select();
+      preview.setSelectionRange(0,preview.value.length);
+    };
     const contactFields=$('details.buyer-contact',form);
     contactFields.open=!!(draft.buyerName||draft.email);
     form.elements.email.addEventListener('invalid',()=>{contactFields.open=true});
@@ -582,7 +603,7 @@
     }
     form.onsubmit=e=>{
       e.preventDefault();
-      if(check())copy(requestText(),'Copied. Paste into your WeChat conversation with '+wechat+' and tap Send.',note);
+      if(check())copy(preview.value,'Copied. Paste into your WeChat conversation with '+wechat+' and tap Send.',note);
     };
     if($('[data-native]'))$('[data-native]').onclick=async()=>{
       if(!check())return;

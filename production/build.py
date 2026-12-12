@@ -175,9 +175,9 @@ def render(page,title,description,body,image="assets/editorial/social.jpg",schem
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 <script type="application/ld+json">{ld}</script>
-<script src="config.js?v=4" defer></script><script src="catalog.js?v=4" defer></script><script src="app.js?v=4" defer></script>
+<script src="config.js?v=4" defer></script><script src="catalog.js?v=4" defer></script><script src="app.js?v=5" defer></script>
 </head><body class="{styles}" id="home">{icons}<a class="skip" href="#main">Skip to content</a>{nav}
 <main id="main">{body}</main>{foot}</body></html>
 '''
