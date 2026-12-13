@@ -116,28 +116,35 @@ const shots=[
  {id:'03',key:'concrete',cast:'b',title:'西装侧光',where:'正片 06–09 秒',note:'视线微移，自然眨眼一次，保留墙面斜影。',finish:'silver',
  body:'Keep the adult model, dark wavy hair, tailored jacket and concrete wall with its diagonal shadow. His gaze shifts toward the light. He blinks once and takes a quiet breath. A cool highlight rolls over the necklace as he settles.',
  wide:'Leave the dark wall on the left clear for the website headline.',tall:'Maintain the profile crop and keep his visible eye, collar and the full front arc of the chain in frame.'},
- {id:'09',key:'night',cast:'a',title:'金链夜景',where:'正片 24–27 秒',note:'肩膀随着呼气放松，金色镶座与白色锆石保持分明。',finish:'gold',
- body:'Keep the same adult model, braids, dark jacket and night setting. His shoulders relax on an exhale. The chain follows the fabric and settles with a slight delay. One warm light passes through the distant city bokeh. The stones stay neutral white.',
- wide:'Keep the original off-center portrait and city lights.',tall:'Keep the frontal portrait centered with the whole front arc visible below the collarbones.'}
+ {id:'09',key:'night',cast:'a',title:'金链夜景 · 门厅暖光',where:'正片 24–27 秒',note:'看向画面左侧，轻轻呼气，肩膀放松。保持金链贴肤，只让几颗锆石自然反光。',
+ frameWide:'references/night-v2.png',frameTall:'portrait/night-vertical-v2.png',
+ body:'Keep the man, braids, black jacket and warm doorway exactly as in the opening frame. If a separate portrait is provided, use it only for facial identity. He listens to someone just off camera left. Hold for half a second. He blinks once, exhales quietly and lets one shoulder settle. Keep his gaze off camera, his lips at rest and his head almost still. The necklace stays against his skin. Only a few facets catch the light as he breathes. Keep the skin texture and exposure natural.',
+ wide:'Preserve the original framing and the street in soft focus.',tall:'Keep his eyes and the entire front arc of the chain inside the portrait frame.',
+ negative:'face drift, waxy skin, embossed pores, over-sharpening, heavy retouching, glassy eyes, talking, large head turn, exaggerated breathing, extra earrings, double chain, pendant, silver settings, uneven stones, broken links, floating necklace, artificial sparkle, light sweeps, flicker, camera shake, text, watermark'}
 ];
 const requested=new URLSearchParams(location.search).get('shot');
 let active=Math.max(0,shots.findIndex(s=>s.id===requested)),tall=false;
 const defaultCaption=$('figcaption').textContent;
+const defaultNegative=$('#negative').value;
 function render(){
- const s=shots[active], path=tall?'portrait/'+s.key+'.jpg':'references/'+s.key+'.png';
+ const s=shots[active], path=tall?(s.frameTall||'portrait/'+s.key+'.jpg'):(s.frameWide||'references/'+s.key+'.png');
  document.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.shot)===active)));
  document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',String(tall===(b.dataset.size==='tall'))));
  $('.media').classList.toggle('tall',tall);
  $('#frame').src=path;$('#frame').alt=s.title+(tall?'竖版':'横版')+'首帧';
  $('#download').href=path;$('#download').download=path.split('/').pop();
- const isB=s.cast==='b';
- $('#cast').href=isB?'references/casting-b-portrait.png':'references/casting-a.png';
- $('#cast').textContent=isB?'B 单人近照（人物参考）':'人物参考 A（可选）';
+ const isB=s.cast==='b',night=s.id==='09';
+ $('#cast').href=isB?'references/casting-b-portrait.png':night?'references/casting-a-portrait.png':'references/casting-a.png';
+ $('#cast').textContent=isB?'B 单人近照（人物参考）':night?'A 单人近照（人物参考）':'人物参考 A（可选）';
  $('#angles').hidden=!isB;
- $('figcaption').textContent=isB?'首帧用黑白西装照。有独立人物参考栏时，再上传 B 单人近照。四角度图用来核对五官，无需上传。':defaultCaption;
+ $('figcaption').textContent=isB?'首帧用黑白西装照。有独立人物参考栏时，再上传 B 单人近照。四角度图用来核对五官，无需上传。':night?'首帧用'+(tall?'竖版':'横版')+'门厅金链照。只有一个上传位时只用这张。A 单人近照仅放在独立人物参考栏，尾帧留空。':defaultCaption;
  $('#scene').textContent=s.title;$('#direction').textContent=s.where+' · '+s.note;
  $('#file').textContent=s.id+'-'+s.key+(tall?'-vertical':'')+'.mp4';
- $('#positive').value='One continuous 5-second luxury jewelry shot, '+(tall?'9:16':'16:9')+', locked 85 mm camera. '+s.body+' Preserve a single row of evenly spaced 4 mm round clear cubic zirconia stones in '+s.finish+'-tone four-prong settings. Keep the chain resting naturally at the collar. '+(tall?s.tall:s.wide)+' Hold the final half-second still. No extra jewelry, face changes, text, logos or cuts.';
+ const ratio=tall?'9:16':'16:9';
+ $('#positive').value=night
+   ? 'One continuous 5-second jewelry campaign shot, '+ratio+', locked camera. '+s.body+' Preserve one row of equal 4 mm round clear cubic zirconia stones in yellow-gold four-prong settings. '+(tall?s.tall:s.wide)+' Hold the final half-second. No added jewelry, text, cuts or zoom.'
+   : 'One continuous 5-second luxury jewelry shot, '+ratio+', locked 85 mm camera. '+s.body+' Preserve a single row of evenly spaced 4 mm round clear cubic zirconia stones in '+s.finish+'-tone four-prong settings. Keep the chain resting naturally at the collar. '+(tall?s.tall:s.wide)+' Hold the final half-second still. No extra jewelry, face changes, text, logos or cuts.';
+ $('#negative').value=s.negative||defaultNegative;
  $('#positive').scrollTop=0;$('#feedback').textContent='';
 }
 document.querySelectorAll('[data-shot]').forEach(btn=>btn.onclick=()=>{active=Number(btn.dataset.shot);render();

@@ -24,9 +24,9 @@ CUTS = {
     "hero-mobile": (720, 1280, 192, [(1, 0, 72), (3, 120, 72)]),
     "social": (720, 1280, 504, [(1, 0, 72), (3, 144, 72), (9, 288, 72)]),
 }
-# Positions of the collar in the landscape reference. Centering the whole shot
-# would cut the chain when the original portrait sits to the right of frame.
-CENTERS = {1: .723, 3: .678, 9: .603}
+# Center of the face and chain in each landscape shot. Centering the whole shot
+# would crop a shoulder or the chain. Shot 09 uses the new doorway framing.
+CENTERS = {1: .723, 3: .678, 9: .440}
 
 
 def probe(path):

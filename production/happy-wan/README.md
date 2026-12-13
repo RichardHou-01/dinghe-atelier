@@ -16,11 +16,13 @@
 | --- | --- | --- | --- |
 | 01 银链开场 | [graphite.png](references/graphite.png) | [A](references/casting-a.png) | [01](prompts/01-graphite.txt) |
 | 03 西装侧光 | [concrete.png](references/concrete.png) | [B 单人近照](references/casting-b-portrait.png) | [03](prompts/03-concrete.txt) |
-| 09 金链夜景 | [night.png](references/night.png) | [A](references/casting-a.png) | [09](prompts/09-night.txt) |
+| 09 金链夜景 | [night-v2.png](references/night-v2.png) | [A 单人近照](references/casting-a-portrait.png) | [09](prompts/09-night.txt) |
 | 04 爪镶微距 | [facet.png](stills/facet.png) | 无 | [04](prompts/04-facet.txt) |
 | 05 银链弧线 | [arc.png](stills/arc.png) | 无 | [05](prompts/05-arc.txt) |
 
 03 号镜头保留原来的黑白首帧。有人物参考栏时，单独上传 B 单人近照。[四角度对照图](references/casting-b.png)供核对不同角度的五官和表情，另有[旧版八格图](references/casting-b-v1.png)和[两张参考图的制作提示词](prompts/casting-b.md)。
+
+[09 金链夜景](https://richardhou-01.github.io/dinghe-atelier/production/happy-wan/?shot=09) 使用门厅暖光版。首帧用横版或竖版中的一张，尾帧留空。有独立人物参考栏时，再放 A 单人近照。画面以首帧的黑夹克和金链为准。保留了[原横版](references/night.png)、[原竖版](portrait/night.jpg)和[图片制作提示词](prompts/casting-a.md)供对照。
 
 先保留 04 和 05 的现有三维渲染，优先补拍三个模特镜头。用[实拍图](stills/source-photo.webp)核对单排等径锆石、金属颜色和四爪镶座。竖屏另用[竖版构图说明](prompts/00-mobile.txt)。[时间表](timeline.csv)列出全部 12 镜。
 
@@ -44,4 +46,4 @@
 | hero-mobile.mp4 | 8 秒 | 0–3、5–8 秒，9∶16 |
 | social.mp4 | 21 秒 | 0–3、6–9、12–15 秒，9∶16 |
 
-竖版首帧来自已发布的 21 秒社媒剪辑。[01 石墨](portrait/graphite.jpg)、[03 侧光](portrait/concrete.jpg)、[09 夜景](portrait/night.jpg) 均为 720 × 1280。9∶16 优先使用竖拍，4∶5 优先按领口位置裁横拍。请核对移动画面的项链弧线和眼睛位置。验片后将通过检查的 MP4 同名覆盖到网站的 `assets/films/`，用 `node verify.mjs` 复查再发布。勿把原始替换片和临时预览提交到公开仓库。
+竖版首帧中，[01 石墨](portrait/graphite.jpg)和[03 侧光](portrait/concrete.jpg)来自已发布的 21 秒社媒剪辑。[09 夜景](portrait/night-vertical-v2.png)使用新版门厅构图。9∶16 优先使用竖拍，4∶5 优先按领口位置裁横拍。09 缺少竖版时按新横版的构图取景，中心在距左边 44% 处。请核对移动画面的项链弧线和眼睛位置。验片后将通过检查的 MP4 同名覆盖到网站的 `assets/films/`，用 `node verify.mjs` 复查再发布。勿把原始替换片和临时预览提交到公开仓库。

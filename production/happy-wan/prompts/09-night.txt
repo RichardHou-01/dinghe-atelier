@@ -1,11 +1,11 @@
-模特 A 金链，城市夜景
+模特 A 金链夜景 · 门厅暖光
 
-首帧用 references/night.png，生成 5 秒，横版 16:9，动作幅度低。只复制下方英文段落。
+首帧上传 references/night-v2.png。若有独立人物参考栏，上传 references/casting-a-portrait.png，仅用于五官。单图模式只用首帧，尾帧留空。图生视频，5 秒，横版 16:9，低运动幅度。导出 09-night.mp4。
 
-Return to the original braided adult male in the supplied night portrait, keeping the same face and wardrobe. His shoulders relax slightly after an exhale. The necklace settles against his shirt with a tiny natural delay. A distant warm light moves through the defocused city behind him. Gentle warm highlights touch the gold-tone metal, with cool white reflections on the stones. No sudden camera move, keep his eyes visible and face in shadow.
+One continuous 5-second jewelry campaign shot, 16:9, locked camera. Keep the man, braids, black jacket and warm doorway exactly as in the opening frame. If a separate portrait is provided, use it only for facial identity. He listens to someone just off camera left. Hold for half a second. He blinks once, exhales quietly and lets one shoulder settle. Keep his gaze off camera, his lips at rest and his head almost still. The necklace stays against his skin. Only a few facets catch the light as he breathes. Keep the skin texture and exposure natural. Preserve one row of equal 4 mm round clear cubic zirconia stones in yellow-gold four-prong settings. Preserve the original framing and the street in soft focus. Hold the final half-second. No added jewelry, text, cuts or zoom.
 
-One continuous five-second live-action style shot. Preserve the supplied product: a single line of equal 4 mm round clear cubic zirconia stones in small four-prong settings. Match the exact number, spacing, metal finish, scale and silhouette visible in the reference. Start and end with a brief settled pose. Restrained editorial contrast, realistic skin and metal, subtle highlights. No typography, added logos or camera cuts.
+负向词仅填入独立的负向提示框。
 
-如有负向提示框，单独填入以下内容。
+face drift, waxy skin, embossed pores, over-sharpening, heavy retouching, glassy eyes, talking, large head turn, exaggerated breathing, extra earrings, double chain, pendant, silver settings, uneven stones, broken links, floating necklace, artificial sparkle, light sweeps, flicker, camera shake, text, watermark
 
-face drift, different person, extra jewelry, double chain, graduated stones, pavé Cuban links, pendant, changed metal color, melted prongs, broken links, necklace penetrating skin, exaggerated breathing, mouth movement, shaky camera, frame interpolation artifacts, fake lens flare, sparkles, overexposed stones, waxy skin, text, watermark
+单独生成竖版时请用 portrait/night-vertical-v2.png 和素材页 9:16 提示词，导出 09-night-vertical.mp4。横竖首帧二选一。

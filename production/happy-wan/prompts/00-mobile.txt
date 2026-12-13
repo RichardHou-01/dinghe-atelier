@@ -1,3 +1,3 @@
-用图生视频生成 5 秒、9∶16 的竖版。首帧已备好，按镜号分别用 portrait/graphite.jpg、portrait/concrete.jpg、portrait/night.jpg。打开上一级的 index.html，切到竖版并复制对应的完整提示词。人物参考栏可选填 A、B、A。多角度拼图不可放在首帧栏。
+用图生视频生成 5 秒、9∶16 的竖版。首帧已备好，按镜号分别用 portrait/graphite.jpg、portrait/concrete.jpg、portrait/night-vertical-v2.png。打开上一级的 index.html，切到竖版并复制对应的完整提示词。09 的人物参考栏可选填 references/casting-a-portrait.png。多角度拼图不可放在首帧栏。
 
 导出名称依次为 01-graphite-vertical.mp4、03-concrete-vertical.mp4、09-night-vertical.mp4。生成后保留原始的 5 秒，便于复剪选取中间段。优先检查视线、下颌、链条落点和金属颜色。
