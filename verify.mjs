@@ -54,7 +54,7 @@ for(const f of pages){
 }
 assert.equal(canonical.size,pages.length);
 for(const match of read('styles.css').matchAll(/assets\/[a-z0-9.\/-]+/gi))assets.add(match[0]);
-for(const name of ['hero','hero-compact','hero-mobile','motion','motion-square','macro','story','campaign','social','graphite']) {
+for(const name of ['hero','hero-compact','hero-mobile','motion','motion-square','macro','story','campaign','social','graphite','night','campaign-mobile']) {
  const asset='assets/films/'+name+'.mp4';assets.add(asset);
  const buf=readFileSync(asset);
  assert(buf.indexOf('moov')>0 && buf.indexOf('moov')<buf.indexOf('mdat'),name);
@@ -87,13 +87,23 @@ for(const file of ['index.html','lookbook.html','our-story.html','style-tennis-c
  const html=read(file);
  assert(!html.match(/data-open="(film|vertical|archive)"|Watch the film/i),file);
  assert(html.includes('id="reel-campaign"'),file);
- const films=html.match(/<video[^>]*data-src=[^>]*>/g);
+ const films=html.match(/<video[^>]*data-src=[^>]*>/g).filter(t=>!t.includes('id="story-video"'));
  for(const tag of films)for(const attr of ['muted','autoplay','loop','playsinline'])assert(tag.includes(' '+attr),file+' '+attr);
  if(file==='lookbook.html')assert.equal(films.length,3);
 }
-for(const n of ['hero','hero-compact']){
- const file='assets/films/'+n+'.webp';
- assert(readFileSync(file).indexOf('ANIM')>0 && statSync(file).size<1000000,file);
+for(const file of pages){
+ const html=read(file);
+ assert(!/class="(?:stage-tools|progress|transport|spin-control|seq-rail)"|data-video=|type="range"/.test(html),file);
+ for (const [tag] of html.matchAll(/<video[^>]*>/g)){
+   assert(!/\scontrols\b/.test(tag),file);
+   assert(tag.includes('disablepictureinpicture') && tag.includes('disableremoteplayback'),file);
+ }
+ assert(html.includes('id="motion-preference"'),file);
 }
+for(const n of ['hero','hero-compact','hero-mobile','campaign','social','night','graphite','motion','motion-square','story','macro']){
+ const file='assets/films/'+n+'.webp';
+ assert(readFileSync(file).indexOf('WEBP')===8 && statSync(file).size<140000,file);
+}
+assert(!/wireTransport|icon\('play'\)|data-video=|type="range"/.test(read('app.js')));
 assert(read('app.js').includes('assets/films/graphite.mp4'));
-console.log('Inline video checks passed for the campaign, vertical film, archive, signature gallery and both hero fallbacks.');
+console.log('Verified silent and inline film markup, no overlaid player controls, motion preferences and still fallbacks.');

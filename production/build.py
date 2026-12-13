@@ -54,42 +54,38 @@ foot=f'''<footer><div class="foot-top"><div>{logo}<p>Panyu, Guangzhou, China</p>
 <div><p class="kicker">Explore</p><a href="collections.html">Collections</a><a href="lookbook.html">Lookbook</a><a href="our-story.html">Our Story</a></div>
 <div><p class="kicker">For buyers</p><a href="wholesale.html">Wholesale &amp; Customization</a><button data-open="saved">Saved styles</button><button data-open="quote">Inquiry list<span data-count></span></button><a href="assets/Dinghe-Wholesale.pdf" download>Wholesale catalog {icon("download")}</a></div>
 <div><p class="kicker">Get in touch</p><a href="contact.html">Contact</a>{copyId()}{storeLink}</div></div>
-<div class="foot-bottom"><span>© <span id="year">2026</span> Dinghe Jewelry</span><span>Model imagery and films use AI styling references and 3D renders.</span><a href="#home">Back to top</a></div></footer>
+<div class="foot-bottom"><span>© <span id="year">2026</span> Dinghe Jewelry</span><span>Model imagery and films use AI styling references and 3D renders.</span><button id="motion-preference" type="button">Reduce motion</button><a href="#home">Back to top</a></div></footer>
 <dialog id="panel" aria-labelledby="panel-title"><div class="close-track"><button class="ic close" data-close aria-label="Close">{icon('cross')}</button></div><div class="panel-body"></div></dialog>
 <div id="notice" role="status" aria-live="polite"></div>'''
 def inquiry(title='Start an inquiry',kind=''):
  return f'<button class="btn dark" data-open="quote" data-kind="{kind}">{title}</button>'
-def toggle(vid,what):
- return f'<button class="ic toggle" data-video="{vid}" aria-label="Play {what}" data-label="{what}">{icon("play")}</button>'
 def clip(name,label):
- mobileClip=' data-mobile="assets/films/motion-square.mp4" data-compact="assets/films/motion-square.mp4"' if name=='motion' else ''
- return f'''<div class="clip"><video id="{name}"{mobileClip} autoplay muted loop playsinline webkit-playsinline preload="none" data-src="assets/films/{name}.mp4" poster="assets/tennis/{name}.webp" aria-label="{label}"></video>{toggle(name,'3D animation')}</div>'''
+ mobileClip=' data-mobile="assets/films/motion-square.mp4?v=7" data-compact="assets/films/motion-square.mp4?v=7"' if name=='motion' else ''
+ return f'''<div class="clip"><video disablepictureinpicture disableremoteplayback id="{name}"{mobileClip} autoplay muted loop playsinline webkit-playsinline preload="none" data-src="assets/films/{name}.mp4?v=7" poster="assets/films/{name}.webp?v=7" aria-label="{label}"></video></div>'''
 opening=f'''<section class="stage" aria-label="The signature collection">
-<div class="visual"><picture><source media="(max-width: 700px) and (max-aspect-ratio: 2/5)" srcset="assets/editorial/portrait.webp"><source media="(max-width: 700px) and (orientation: portrait)" srcset="assets/editorial/compact.webp"><img fetchpriority="high" width="1672" height="941" src="assets/editorial/graphite.webp" alt="A braided model wearing the tennis chain against graphite light"></picture>
-<video id="hero" autoplay muted loop playsinline webkit-playsinline preload="auto" fetchpriority="high" data-src="assets/films/hero.mp4?v=6" data-mobile="assets/films/hero-mobile.mp4?v=6" data-compact="assets/films/hero-compact.mp4?v=6" aria-label="Tennis Chain 4 in graphite light, a close-up of the settings and a tailored look">
-<source type="video/mp4" src="assets/films/hero-mobile.mp4?v=6" media="(max-width: 700px) and (max-aspect-ratio: 2/5) and (prefers-reduced-motion: no-preference)">
-<source type="video/mp4" src="assets/films/hero-compact.mp4?v=6" media="(max-width: 700px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)">
-<source type="video/mp4" src="assets/films/hero.mp4?v=6" media="(prefers-reduced-motion: no-preference)"></video><img class="film-backup" hidden alt="" data-wide="assets/films/hero.webp" data-small="assets/films/hero-compact.webp"></div>
+<div class="visual"><picture>
+<source media="(max-width: 700px) and (max-aspect-ratio: 2/5)" srcset="assets/films/hero-mobile.webp?v=7">
+<source media="(max-width: 700px) and (orientation: portrait)" srcset="assets/films/hero-compact.webp?v=7">
+<img fetchpriority="high" width="1280" height="720" src="assets/films/hero.webp?v=7" alt="Tennis Chain 4 against a black shirt in graphite light"></picture>
+<video disablepictureinpicture disableremoteplayback id="hero" autoplay muted loop playsinline webkit-playsinline preload="none" data-src="assets/films/hero.mp4?v=7" data-mobile="assets/films/hero-mobile.mp4?v=7" data-compact="assets/films/hero-compact.mp4?v=7" aria-label="Tennis Chain 4 in graphite light, silver details and a tailored look"></video></div>
 <div class="intro"><p class="kicker">The Signature Collection</p><h1>BUILT TO<br> <em>SHINE.</em></h1><p class="lead">Designed to be seen. Made to stand apart.</p>
-<div class="hero-actions"><a href="#collections" class="btn line">Explore collections</a><a class="under" href="#campaign">Campaign · 36s</a></div></div>
-<div class="stage-tools">{toggle("hero","campaign loop")}<div class="progress" role="group" aria-label="Campaign scenes">
-<button data-seek="0" aria-label="Braids in graphite light"><i></i></button><button data-seek="1" aria-label="Chain detail"><i></i></button><button data-seek="2" aria-label="Tailoring in concrete light"><i></i></button></div></div>
+<div class="hero-actions"><a href="#collections" class="btn line">Explore collections</a><a class="under" href="#campaign">The film</a></div></div>
 <a class="scroll" href="#lookbook" aria-label="Scroll to lookbook">{icon('down')}</a>
 <a class="feature" href="style-tennis-chain-4.html"><span>Tennis Chain 4</span><span class="round">{icon('plus')}</span></a>
 </section>'''
 
 def reel(name):
  file,poster,title,seconds,label,headline,copy,cta,dest={
-   'campaign':('films/campaign.mp4?v=6','editorial/graphite.webp','Built to Shine',36,'Campaign film','Tennis Chain <em>4</em>','A single row of 4 mm stones, worn close to the neck or below the collar.','Explore Tennis Chain 4','style-tennis-chain-4.html'),
-   'vertical':('films/social.mp4?v=6','editorial/portrait.webp','Tennis Chain 4 on model',21,'On model','Silver to <em>gold.</em>','A black tee in daylight. An open collar after dark. See the same cut in two finishes.','Compare finishes','style-tennis-chain-4.html?finish=Gold&amp;view=model'),
+   'campaign':('films/campaign.mp4?v=7','films/campaign.webp?v=7','Built to Shine',36,'Campaign film','Tennis Chain <em>4</em>','A single row of 4 mm stones, worn close to the neck or below the collar.','Explore Tennis Chain 4','style-tennis-chain-4.html'),
+   'vertical':('films/social.mp4?v=7','films/social.webp?v=7','Tennis Chain 4 on model',21,'On model','Silver to <em>gold.</em>','A black tee in daylight. An open collar after dark. See the same cut in two finishes.','Compare finishes','style-tennis-chain-4.html?finish=Gold&amp;view=model'),
    'archive':('video/light-and-form.mp4','video/lionhead-poster.webp','Light and Form',15,'From the archive','Light &amp; <em>Form.</em>','Sculpted details catch the light as the angle changes.','Explore pendants','collections.html#pendants')
  }[name]
  vid='reel-'+name
+ variant=' data-mobile="assets/films/campaign-mobile.mp4?v=7"' if name=='campaign' else ''
  return f'''<section class="edition {name}" id="{name}" aria-label="{title}">
- <figure class="screen"><video id="{vid}" data-src="assets/{file}" poster="assets/{poster}" aria-label="{title}, {seconds} second film with instrumental music" muted autoplay playsinline webkit-playsinline loop preload="none"></video>
- <div class="transport">{toggle(vid,title)}<span class="elapsed">0:00</span><input type="range" step="0.05" min="0" max="{seconds}" value="0" aria-label="Seek through {title}"><span class="duration">0:{seconds}</span>
- <button class="ic volume" type="button" aria-label="Unmute {title}" aria-pressed="false">{icon('silent')}</button><button type="button" class="ic enlarge" aria-label="Full screen">{icon('expand')}</button></div></figure>
- <div class="film-copy"><p class="kicker">{label} · {seconds}s</p><h2>{headline}</h2><p>{copy}</p><a href="{dest}" class="under">{cta}</a></div></section>'''
+ <figure class="screen"><video disablepictureinpicture disableremoteplayback id="{vid}"{variant} data-src="assets/{file}" poster="assets/{poster}" aria-label="{title}, {seconds} second film" muted autoplay playsinline webkit-playsinline loop preload="none"></video>
+</figure>
+ <div class="film-copy"><p class="kicker">{label}</p><h2>{headline}</h2><p>{copy}</p><a href="{dest}" class="under">{cta}</a></div></section>'''
 def pair(front=False):
  return f'''<section id="lookbook" class="pair"><div class="twins">
 <a href="style-bubble-king-22.html?view=model"><img src="assets/on-model/bubble-king-22.webp" width="1122" height="1402" loading="{'lazy' if front else 'eager'}" alt="Bubble King 22 in a gold finish, styled with a black tank in amber light"><span>Cuban Links {icon("plus")}</span></a>
@@ -118,8 +114,8 @@ def contact(simple=False):
 <p>Wholesale. Customization. Brand partnerships.</p>{inquiry()}<div>{copyId()}</div>
 {'<a class="under" href="wholesale.html">Wholesale &amp; customization</a>' if not simple else ''}</div></section>'''
 stone=f'''<section id="craft" class="craft"><div class="stone-view">
-<video id="cut" autoplay muted playsinline webkit-playsinline loop preload="none" data-src="assets/video/cut.mp4" poster="assets/video/cut.webp" aria-label="3D study of a faceted stone"></video>
-<div class="spin-control">{toggle('cut','rotation')}<label for="rotation">Rotate stone</label><input type="range" id="rotation" min="0" max="191" step="1" value="0" aria-label="Rotate stone"></div></div>
+<video disablepictureinpicture disableremoteplayback id="cut" tabindex="0" autoplay muted playsinline webkit-playsinline loop preload="none" data-src="assets/video/cut.mp4" poster="assets/video/cut.webp" aria-label="Faceted stone. Drag or use the left and right arrow keys to rotate."></video>
+</div>
 <div class="story reveal"><p class="kicker">Our Story</p><h2>Light in <em>motion.</em></h2><p>In Panyu, Guangzhou, we work with two very different surfaces. On a Cuban link, rows of stones follow the curve of the metal. In a tennis chain, a single line follows the person wearing it.</p><a class="under" href="our-story.html">Inside Dinghe</a></div></section>'''
 def lead(eyebrow,title,txt=''):
  return f'<section class="copy-head"><p class="kicker">{eyebrow}</p><h1>{title}</h1>'+('<p>'+txt+'</p>' if txt else '')+'</section>'
@@ -143,15 +139,14 @@ contactpage+=f'''<section class="supplier" id="supplier"><a href="{store}" targe
 def profile(p):
  related=[q for q in product if q['cat']==p['cat'] and q!=p][:3]
  name=p['name']
- visual=f'''<section class="motion-intro">{clip("motion","Silver-finish tennis chain in motion, 3D rendering")}<div><p class="kicker">On the neck</p><h2>A matter of <em>length.</em></h2>
+ visual=f'''<section class="motion-intro">{clip("motion","Silver-finish tennis chain in motion")}<div><p class="kicker">On the neck</p><h2>A matter of <em>length.</em></h2>
  <p>Use a chain you already wear as a reference. Lay it flat, measure it from end to end, then choose the closest length.</p>
  <dl class="size-guide">{''.join(f'<div><dt>{i}″</dt><dd>{i*2.54:.1f} cm</dd></div>' for i in (16,18,20,22))}</dl><a class="under" href="#configure">Choose a length</a></div></section>
- <section class="sequence" aria-label="The setting process in 3D"><div class="sequence-pin">
- <video id="story-video" muted playsinline preload="none" data-story="assets/films/story.mp4" poster="assets/tennis/story.webp" aria-label="A 3D illustration of a stone settling into a four-prong mount, followed by a row of settings and two finishes."></video>
- <div class="sequence-title"><p class="kicker">The setting · 3D study</p><h2 id="chapter">A single stone.</h2></div>
- <div class="seq-rail"><button id="story-play" class="ic" aria-label="Play setting study">{icon("play")}</button><input type="range" id="story-scrub" min="0" max="287" value="0" aria-label="Scrub through setting study"><span id="story-time">00 / 12</span></div>
+ <section class="sequence" aria-label="The setting process"><div class="sequence-pin">
+ <video disablepictureinpicture disableremoteplayback id="story-video" muted playsinline webkit-playsinline preload="none" data-src="assets/films/story.mp4?v=7" poster="assets/films/story.webp?v=7" aria-label="A stone settles into a four-prong mount. A row of stones follows, then the finished chain."></video>
+ <div class="sequence-title"><p class="kicker">The setting</p><h2 id="chapter">A single stone.</h2></div>
  </div></section>
- <section class="motion-intro reverse"><div><p class="kicker">Under magnification</p><h2>Four <em>prongs.</em></h2><p>Small points of metal hold each round stone. Seen from the side, the space between settings lets the chain bend.</p><a class="under" href="#campaign">Campaign · 36s</a></div>{clip("macro","A close view of the four-prong setting, 3D rendering")}</section>
+ <section class="motion-intro reverse"><div><p class="kicker">Under magnification</p><h2>Four <em>prongs.</em></h2><p>Small points of metal hold each round stone. Seen from the side, the space between settings lets the chain bend.</p><a class="under" href="#campaign">The film</a></div>{clip("macro","A close view of silver and gold four-prong settings")}</section>
  {reel("campaign")}''' if p==hero else ''
  return f'''<div class="product-page paper"><nav class="crumb" aria-label="Breadcrumb"><a href="collections.html">Collections</a><span>/</span><a href="collections.html#{p["cat"]}">{cats[p["cat"]]}</a><span>/</span>{name}</nav>
  <section class="piece" id="product" data-id="{p["id"]}"><div class="still-pair"><img width="960" height="960" src="{photo(p)}" alt="{name}, {p["spec"]}"><noscript><img src="{p['model']}" alt="{name} on model, AI styling reference"></noscript></div><div class="detail"><h1>{name}</h1><p>{p["desc"]}</p><p>{p["spec"]} · {p["stone"]}</p><p>Finishes: {', '.join(p['colors'])}</p><p>{' / '.join(p['sizes'])}</p><a class="under" href="contact.html">Contact us for a quote</a></div></section></div>
@@ -165,7 +160,7 @@ def render(page,title,description,body,image="assets/editorial/social.jpg",schem
  if page=='collections.html' or page=='wholesale.html' or page.startswith('style-'):styles+=' light'
  if schema is None:schema={"@type":"WebPage","name":title,"url":origin+page,"description":description}
  entries=[{"@type":"Organization","name":"Dinghe Jewelry","url":origin,"logo":origin+"assets/mark.svg"},schema]
- if home:entries+=[{"@type":"VideoObject","name":"Dinghe | Built to Shine.","description":"A study of Tennis Chain 4 in silver and gold finishes, from the setting to the neckline.","thumbnailUrl":origin+image,"uploadDate":"2026-12-12T18:00:00+08:00","duration":"PT36S","contentUrl":origin+"assets/films/campaign.mp4"}]
+ if home:entries+=[{"@type":"VideoObject","name":"Dinghe | Built to Shine.","description":"A study of Tennis Chain 4 in silver and gold finishes, from the setting to the neckline.","thumbnailUrl":origin+"assets/films/campaign.webp?v=7","uploadDate":"2026-12-13T23:37:00+08:00","duration":"PT36S","contentUrl":origin+"assets/films/campaign.mp4?v=7"}]
  ld=json.dumps({"@context":"https://schema.org","@graph":entries},ensure_ascii=False).replace("</","<\\/")
  meta=f'''<!doctype html>
 <html lang="en"><head>
@@ -185,9 +180,9 @@ def render(page,title,description,body,image="assets/editorial/social.jpg",schem
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <script type="application/ld+json">{ld}</script>
-<script src="config.js?v=4" defer></script><script src="catalog.js?v=4" defer></script><script src="app.js?v=6" defer></script>
+<script src="config.js?v=4" defer></script><script src="catalog.js?v=4" defer></script><script src="app.js?v=7" defer></script>
 </head><body class="{styles}" id="home">{icons}<a class="skip" href="#main">Skip to content</a>{nav}
 <main id="main">{body}</main>{foot}</body></html>
 '''
