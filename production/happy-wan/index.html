@@ -82,6 +82,7 @@ footer a{color:white}
 <div class="action">
 <a id="download" download href="references/graphite.png">下载首帧</a>
 <a id="cast" download href="references/casting-a.png">人物参考 A（可选）</a>
+<a id="angles" hidden download="casting-b.png" href="references/casting-b.png?v=2">B 四角度对照图</a>
 </div>
 <figcaption>只有一个上传位就只放首帧。请保留人物、服装和原有构图。多角度参考图仅用于保持同一人的外貌。</figcaption>
 </figure>
@@ -119,7 +120,9 @@ const shots=[
  body:'Keep the same adult model, braids, dark jacket and night setting. His shoulders relax on an exhale. The chain follows the fabric and settles with a slight delay. One warm light passes through the distant city bokeh. The stones stay neutral white.',
  wide:'Keep the original off-center portrait and city lights.',tall:'Keep the frontal portrait centered with the whole front arc visible below the collarbones.'}
 ];
-let active=0,tall=false;
+const requested=new URLSearchParams(location.search).get('shot');
+let active=Math.max(0,shots.findIndex(s=>s.id===requested)),tall=false;
+const defaultCaption=$('figcaption').textContent;
 function render(){
  const s=shots[active], path=tall?'portrait/'+s.key+'.jpg':'references/'+s.key+'.png';
  document.querySelectorAll('[data-shot]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.shot)===active)));
@@ -127,13 +130,21 @@ function render(){
  $('.media').classList.toggle('tall',tall);
  $('#frame').src=path;$('#frame').alt=s.title+(tall?'竖版':'横版')+'首帧';
  $('#download').href=path;$('#download').download=path.split('/').pop();
- $('#cast').href='references/casting-'+s.cast+'.png';$('#cast').textContent='人物参考 '+s.cast.toUpperCase()+'（可选）';
+ const isB=s.cast==='b';
+ $('#cast').href=isB?'references/casting-b-portrait.png':'references/casting-a.png';
+ $('#cast').textContent=isB?'B 单人近照（人物参考）':'人物参考 A（可选）';
+ $('#angles').hidden=!isB;
+ $('figcaption').textContent=isB?'首帧用黑白西装照。有独立人物参考栏时，再上传 B 单人近照。四角度图用来核对五官，无需上传。':defaultCaption;
  $('#scene').textContent=s.title;$('#direction').textContent=s.where+' · '+s.note;
  $('#file').textContent=s.id+'-'+s.key+(tall?'-vertical':'')+'.mp4';
  $('#positive').value='One continuous 5-second luxury jewelry shot, '+(tall?'9:16':'16:9')+', locked 85 mm camera. '+s.body+' Preserve a single row of evenly spaced 4 mm round clear cubic zirconia stones in '+s.finish+'-tone four-prong settings. Keep the chain resting naturally at the collar. '+(tall?s.tall:s.wide)+' Hold the final half-second still. No extra jewelry, face changes, text, logos or cuts.';
  $('#positive').scrollTop=0;$('#feedback').textContent='';
 }
-document.querySelectorAll('[data-shot]').forEach(btn=>btn.onclick=()=>{active=Number(btn.dataset.shot);render()});
+document.querySelectorAll('[data-shot]').forEach(btn=>btn.onclick=()=>{active=Number(btn.dataset.shot);render();
+ if(location.protocol!=='file:'){
+   const url=new URL(location.href);
+   url.searchParams.set('shot',shots[active].id);history.replaceState(null,'',url);
+ }});
 document.querySelectorAll('[data-size]').forEach(btn=>btn.onclick=()=>{tall=btn.dataset.size==='tall';render()});
 document.querySelectorAll('[data-copy]').forEach(btn=>btn.onclick=async()=>{
  const el=document.getElementById(btn.dataset.copy),value=el.value;

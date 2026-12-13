@@ -15,10 +15,12 @@
 | 镜头 | 首帧 | 可选人物参考 | 详细提示和负向词 |
 | --- | --- | --- | --- |
 | 01 银链开场 | [graphite.png](references/graphite.png) | [A](references/casting-a.png) | [01](prompts/01-graphite.txt) |
-| 03 西装侧光 | [concrete.png](references/concrete.png) | [B](references/casting-b.png) | [03](prompts/03-concrete.txt) |
+| 03 西装侧光 | [concrete.png](references/concrete.png) | [B 单人近照](references/casting-b-portrait.png) | [03](prompts/03-concrete.txt) |
 | 09 金链夜景 | [night.png](references/night.png) | [A](references/casting-a.png) | [09](prompts/09-night.txt) |
 | 04 爪镶微距 | [facet.png](stills/facet.png) | 无 | [04](prompts/04-facet.txt) |
 | 05 银链弧线 | [arc.png](stills/arc.png) | 无 | [05](prompts/05-arc.txt) |
+
+03 号镜头保留原来的黑白首帧。有人物参考栏时，单独上传 B 单人近照。[四角度对照图](references/casting-b.png)供核对不同角度的五官和表情，另有[旧版八格图](references/casting-b-v1.png)和[两张参考图的制作提示词](prompts/casting-b.md)。
 
 先保留 04 和 05 的现有三维渲染，优先补拍三个模特镜头。用[实拍图](stills/source-photo.webp)核对单排等径锆石、金属颜色和四爪镶座。竖屏另用[竖版构图说明](prompts/00-mobile.txt)。[时间表](timeline.csv)列出全部 12 镜。
 
