@@ -273,7 +273,13 @@ body.inner #header,#header.stuck,#header.expanded,#categories{background:rgb(12 
 .brief .btn,.direct .btn{background:white;color:#111}
 .brief .btn:before,.direct .btn:before{background:#ccc}
 .stone-view{max-width:680px}
-.stone-view video{cursor:grab;touch-action:pan-y;aspect-ratio:604/560;object-fit:contain}
+.stone-view video{
+  cursor:grab;touch-action:pan-y pinch-zoom;aspect-ratio:5/4;object-fit:cover;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:#0c0c0e;
+  -webkit-mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);
+  mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);
+}
 .stone-view video:active{cursor:grabbing}
 .motion-intro{grid-template-columns:1fr 1fr}
 .motion-intro>div:not(.clip){padding:var(--pad)}
@@ -470,8 +476,8 @@ footer{padding:clamp(60px,6vw,110px) var(--pad) 2rem;background:#0b0b0d;color:wh
  .save-card{right:5px;top:5px;width:36px;height:36px}.save-card svg{width:17px}
  .craft,.motion-intro{grid-template-columns:100%;gap:0}
  .craft{padding-block:1.2rem var(--space)}
- .craft .story{margin-top:2rem}
- .stone-view{width:100%;max-width:460px;margin-inline:auto}
+ .craft .story{margin-top:1.25rem}
+ .stone-view{width:100%;max-width:460px;margin-inline:auto;margin-top:-1.6rem}
  .stone-view video{max-height:390px}
  .motion-intro>div:not(.clip){padding:3rem var(--pad)}
  .motion-intro.reverse .clip{grid-row:1}
@@ -737,7 +743,7 @@ video{border:0;-webkit-tap-highlight-color:transparent}
 .gallery-strip button[data-kind=wear] img{object-position:var(--subject,90%) center}
 .gallery:has(.try-on video[data-src*="night"]) {--subject:37%}
 .try-on video{object-position:var(--subject,90%) center}
-#cut:focus-visible{outline-offset:-4px}
+.stone-view:has(:focus-visible){outline:2px solid #879bb3;outline-offset:4px}
 #story-video{object-fit:contain}
 .sequence-pin{background:#070709}
 .sequence-title{pointer-events:none}

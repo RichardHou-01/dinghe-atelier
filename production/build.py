@@ -114,7 +114,7 @@ def contact(simple=False):
 <p>Wholesale. Customization. Brand partnerships.</p>{inquiry()}<div>{copyId()}</div>
 {'<a class="under" href="wholesale.html">Wholesale &amp; customization</a>' if not simple else ''}</div></section>'''
 stone=f'''<section id="craft" class="craft"><div class="stone-view">
-<video disablepictureinpicture disableremoteplayback id="cut" tabindex="0" autoplay muted playsinline webkit-playsinline loop preload="none" data-src="assets/video/cut.mp4" poster="assets/video/cut.webp" aria-label="Faceted stone. Drag or use the left and right arrow keys to rotate."></video>
+<video disablepictureinpicture disableremoteplayback id="cut" tabindex="0" autoplay muted playsinline webkit-playsinline loop preload="none" data-src="assets/video/cut.mp4?v=8" data-mobile="assets/video/cut-mobile.mp4?v=8" poster="assets/video/cut.webp?v=8" aria-label="Faceted stone. Drag or use the left and right arrow keys to rotate."></video>
 </div>
 <div class="story reveal"><p class="kicker">Our Story</p><h2>Light in <em>motion.</em></h2><p>In Panyu, Guangzhou, we work with two very different surfaces. On a Cuban link, rows of stones follow the curve of the metal. In a tennis chain, a single line follows the person wearing it.</p><a class="under" href="our-story.html">Inside Dinghe</a></div></section>'''
 def lead(eyebrow,title,txt=''):
@@ -180,9 +180,9 @@ def render(page,title,description,body,image="assets/editorial/social.jpg",schem
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="styles.css?v=8">
 <script type="application/ld+json">{ld}</script>
-<script src="config.js?v=4" defer></script><script src="catalog.js?v=4" defer></script><script src="app.js?v=7" defer></script>
+<script src="config.js?v=4" defer></script><script src="catalog.js?v=4" defer></script><script src="app.js?v=8" defer></script>
 </head><body class="{styles}" id="home">{icons}<a class="skip" href="#main">Skip to content</a>{nav}
 <main id="main">{body}</main>{foot}</body></html>
 '''

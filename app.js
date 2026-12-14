@@ -116,6 +116,7 @@
   let sceneVisible=false,lastWanted=0;
   const asset=name=>'assets/films/'+name+'?v=7';
   function fileFor(v){
+    if(v===gem && narrow.matches && v.dataset.mobile)return v.dataset.mobile;
     if(v.id==='reel-campaign'&&narrow.matches)return v.dataset.mobile;
     if(mobile.matches&&v.dataset.mobile)return tall.matches?v.dataset.mobile:v.dataset.compact||v.dataset.mobile;
     return v.dataset.src;
@@ -229,29 +230,44 @@
     hero.onemptied=()=>stage.classList.remove('facet');
   }
   if(gem){
-    // The stone is a direct drag surface, with keyboard rotation as an alternative.
-    let drag=null;
-    const rotate=t=>{
-      if(gem.readyState>=1 && isFinite(gem.duration)){
-        gem.currentTime=(t%gem.duration+gem.duration)%gem.duration;
-        gem.classList.add('ready');
-      }
-    };
+    // Map one full drag to one turn. Coalesce requests while the decoder seeks.
+    let drag=null, pendingTurn=null, keyboard=false;
+    const phase=()=>pendingTurn ?? (gem.duration>0 ? gem.currentTime/gem.duration : 0);
+    function flushTurn(){
+      if(pendingTurn===null || !(gem.duration>0) || gem.seeking)return;
+      const next=pendingTurn;
+      pendingTurn=null;
+      gem.currentTime=((next%1+1)%1)*gem.duration;
+    }
+    function turn(t){pendingTurn=t;flushTurn()}
+    gem.addEventListener('loadedmetadata',flushTurn);
+    gem.addEventListener('seeked',flushTurn);
     gem.onpointerdown=e=>{
-      const s=clips.get(gem);s.dragging=true;gem.pause();source(gem);
-      drag=[e.clientX,gem.currentTime];gem.setPointerCapture(e.pointerId);
+      if(!e.isPrimary || e.button!==0 || drag)return;
+      keyboard=false;
+      clips.get(gem).dragging=true;
+      gem.pause();source(gem);
+      drag={id:e.pointerId,x:e.clientX,start:phase(),width:gem.clientWidth};
+      gem.setPointerCapture(e.pointerId);
     };
-    gem.onpointermove=e=>{if(drag)rotate(drag[1]+8*(e.clientX-drag[0])/gem.clientWidth)};
-    gem.onpointerup=gem.onpointercancel=gem.onlostpointercapture=()=>{
-      if(!drag)return;drag=null;clips.get(gem).dragging=false;playback();
+    gem.onpointermove=e=>{
+      if(drag?.id===e.pointerId)turn(drag.start+(e.clientX-drag.x)/drag.width);
+    };
+    gem.onpointerup=gem.onpointercancel=gem.onlostpointercapture=e=>{
+      if(drag?.id!==e.pointerId)return;
+      drag=null;clips.get(gem).dragging=false;playback();
     };
     gem.onkeydown=e=>{
-      if(['ArrowLeft','ArrowRight'].includes(e.key)){
-        e.preventDefault();source(gem);gem.pause();
-        rotate(gem.currentTime+(e.key==='ArrowRight' ? .33 : -.33));
-      }
+      if(drag || !['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();
+      keyboard=true;clips.get(gem).dragging=true;
+      gem.pause();source(gem);
+      turn(phase()+(e.key==='ArrowRight'?1:-1)/40);
     };
-    gem.onblur=playback;
+    gem.onblur=()=>{
+      if(!keyboard)return;
+      keyboard=false;clips.get(gem).dragging=false;playback();
+    };
   }
   function scrollUpdate(){
     head.classList.toggle('stuck',scrollY>40);
